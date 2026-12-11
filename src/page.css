@@ -1,0 +1,245 @@
+/* Page CSS (starter.html's last <style>): only what sits inside a visual and the kit lacks, the one --p-h
+   of the card group, and the client's mark in the h1. Layout, type, spacing, grounds and buttons are
+   the kit's (public/assets). */
+
+/* ---------------------------------------------------------------- the client's mark */
+/* the h1's mark is the client's own (both discs and the red lens), not the kit's drawn disc: it keeps
+   .ly-mark, so layout.js and motion.js treat it as the mark, and drops the drawn disc */
+.ly-mark.pk-mark { width: auto; height: .8em; aspect-ratio: 249 / 442; background: none; border-radius: 0; }
+/* the mark hangs left of the first line (its width and the gap after it taken back), so the headline's
+   words, not words plus mark, sit on the page's centre axis */
+.hero--centred h1 .ly-mark.pk-mark { margin-inline: calc(-.8em * 249 / 442 - .2em) .2em; }
+.ly-mark.pk-mark::before, .ly-mark.pk-mark::after { content: none; }
+.ly-mark.pk-mark > img { display: block; width: 100%; height: 100%; max-width: none; }
+/* a phone: the hero's pill is over half the column wide, so it takes the column's full width (on the
+   container's lines) with its words centred */
+@media (max-width: 639px) { .hero--centred .hero__c > .pill { justify-self: stretch; justify-content: center; } }
+/* the mark as a small brand glyph inside a UI mock */
+.pk-glyph { display: block; flex: none; width: auto; height: 14px; max-width: none; }
+
+/* ---------------------------------------------------------------- hero: the live lab view */
+/* light UI on the sage frame: the window's surface is the paper, lighter than the frame; the accent
+   is the page's red, for what is live */
+.hero__window .lab {
+  --fx-bg: color-mix(in oklab, var(--p-bg) 30%, white); --fx-surface: var(--p-surface);
+  --fx-ink: var(--p-ink); --fx-muted: var(--p-muted); --fx-accent: var(--p-accent); --fx-accent-ink: var(--p-accent-ink);
+  --ui-radius: 12px; width: 100%; overflow: hidden;
+}
+.lab__bar { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 16px 0 14px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); }
+.lab__crumb { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--u-muted); white-space: nowrap; }
+.lab__crumb i { font-style: normal; }
+.lab__crumb b { font-weight: 500; color: var(--u-ink); }
+.lab__count { font-size: 12px; color: var(--u-muted); white-space: nowrap; }
+.lab__body { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 360px; }
+.lab__list { display: grid; align-content: start; gap: 2px; padding: 8px; border-right: 1px solid var(--u-line); }
+.lab__st { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 48px; padding: 0 10px 0 8px; border-radius: 8px; }
+.lab__st.is-sel { background: var(--u-fill-2); }
+.lab__id { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--u-fill-2); font-size: 12px; color: var(--u-text-2); }
+.lab__st.is-sel .lab__id { background: var(--u-ink); color: var(--u-bg); }
+.lab__who { display: grid; min-width: 0; line-height: 16px; }
+.lab__who b { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab__who span { font-size: 12px; color: var(--u-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab__state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--u-muted); white-space: nowrap; }
+.lab__state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--u-line-2); }
+.lab__state.is-live { color: var(--u-ink); }
+.lab__state.is-live::before { background: var(--u-accent); }
+.lab__main { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 18px 24px; }
+.lab__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lab__title { font-size: 15px; font-weight: 500; line-height: 20px; }
+.lab__sub { font-size: 12px; line-height: 16px; color: var(--u-muted); }
+.lab__steps { display: grid; gap: 12px; }
+.lab__task { padding-bottom: 12px; border-bottom: 1px solid var(--u-line); font-size: 13px; font-weight: 500; }
+.lab__tele { padding: 8px 10px; border-radius: 8px; background: var(--u-fill); box-shadow: inset 0 0 0 1px var(--u-line); font-size: 12px; line-height: 18px; }
+.lab__result { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 18px; }
+.lab__blocks { display: inline-grid; grid-auto-flow: column; gap: 3px; flex: none; }
+.lab__blocks i { width: 9px; height: 9px; border-radius: 2px; background: var(--u-ink); }
+.lab__acts { display: flex; gap: 8px; }
+/* under the run, held still: the arm's six joints (each angle on a track centred on 0) and the task's
+   five steps (two done, the third the red one now, two to come) */
+.lab__block { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--u-line); }
+.lab__h { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--u-muted); }
+.lab__h-n { font-weight: 400; }
+.lab__joints { display: grid; gap: 6px; }
+.lab__joint { display: grid; grid-template-columns: 22px minmax(0, 1fr) 52px; align-items: center; gap: 12px; height: 18px; font-size: 12px; line-height: 16px; }
+.lab__jl { color: var(--u-text-2); }
+.lab__track { position: relative; height: 4px; border-radius: 2px; background: var(--u-fill-3); }
+.lab__track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--u-line-2); }
+.lab__track i { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); border-radius: 2px; background: var(--u-ink); }
+.lab__deg { text-align: right; color: var(--u-ink); }
+.lab__marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.lab__marks i { height: 6px; border-radius: 3px; background: var(--u-fill-3); }
+.lab__marks i.is-done { background: var(--u-ink); }
+.lab__marks i.is-now { background: var(--u-accent); }
+/* a tablet: the list keeps each station's kind and group; its state is the dot alone */
+@media (max-width: 1023px) {
+  .lab__body { grid-template-columns: 216px minmax(0, 1fr); }
+  .lab__main { padding: 16px 18px; }
+  .lab__state-t { display: none; }
+}
+/* a phone: the window less its list column (layout-v4.md, centred) */
+@media (max-width: 639px) {
+  .lab__body { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .lab__list { display: none; }
+  .lab__count { display: none; }
+  .lab__main { padding: 14px 16px; gap: 12px; }
+}
+
+/* ---------------------------------------------------------------- statement: the client's mark beside it */
+/* the mark takes its column's full width at 1024 and up (span-3, about 302x536 at 1440), top-aligned
+   with the statement; on a tablet it sits under the statement on the left line, about 200px wide, and
+   on a phone about 120px wide */
+.statement__mark { display: block; width: 100%; height: auto; max-width: none; }
+/* stacked, it keeps to the column lines: four columns on a tablet (208px at 768), five on a phone */
+@media (max-width: 1023px) { .statement__grid > .statement__mark { grid-column: 1 / span 4; } }
+@media (max-width: 639px) { .statement__grid > .statement__mark { grid-column: 1 / span 5; } }
+
+/* ---------------------------------------------------------------- system: the lab dashboard in the scene */
+.dash { --card: color-mix(in oklab, var(--p-bg) 30%, white); }
+.dash .pl__bar { display: flex; align-items: center; gap: 4px; padding: 0 16px; color: var(--muted); white-space: nowrap; }
+.dash__brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 18px; color: var(--ink); }
+.dash__brand b { font-weight: 500; }
+.dash__tab { padding: 4px 10px; border-radius: 6px; }
+.dash__tab.is-on { background: color-mix(in oklab, var(--ink) 6%, var(--card)); color: var(--ink); }
+.dash .pl__side { display: grid; align-content: start; gap: 2px; padding: 14px 12px; color: var(--muted); }
+.dash .pl__side span { padding: 6px 8px; border-radius: 6px; white-space: nowrap; }
+.dash .pl__side span.is-on { background: color-mix(in oklab, var(--ink) 6%, var(--card)); color: var(--ink); }
+.dash .pl__side small { margin: 10px 8px 2px; font-size: 11px; line-height: 16px; letter-spacing: .02em; }
+.dash .pl__side small:first-child { margin-top: 0; }
+.dash .pl__main { display: grid; align-content: start; gap: 10px; padding: 18px 20px; }
+.dash .pl__title { font-size: 18px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+.dash__meta { display: flex; align-items: center; gap: 8px; margin-top: -4px; font-size: 12px; color: var(--muted); }
+.dash__live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.dash__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dash__table th { padding: 6px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.dash__table td { padding: 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dash__table .n { text-align: right; }
+.dash__table th + th, .dash__table td + td { padding-left: 14px; }
+.dash__bar { position: relative; display: block; width: min(88px, 100%); height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--ink) 8%, var(--card)); overflow: clip; }
+.dash__bar b { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 3px; background: var(--ink); }
+.dash__marked { margin: 0 -4px; padding: 1px 4px; border-radius: 4px; background: color-mix(in oklab, var(--accent) 12%, transparent); box-shadow: inset 0 -1.5px 0 var(--accent); }
+.dash .pl__insp { display: grid; align-content: start; gap: 10px; padding: 16px 14px; }
+.dash__h { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--muted); }
+.dash__note { display: grid; gap: 4px; padding: 10px; border-radius: 8px; background: color-mix(in oklab, var(--ink) 5%, var(--card)); font-size: 12px; line-height: 1.45; }
+.dash__note b { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.dash__note b i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 9px; font-style: normal; background: var(--ink); color: var(--card); }
+.dash__note--platform b i { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.dash__note--platform .pk-glyph { height: 11px; }
+/* the lab's week under the table: the day in mono, what runs, and who in the quiet colour at the right */
+.dash__week-h { margin-top: 10px; }
+.dash__week { display: grid; margin-top: -4px; }
+.dash__week li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dash__day { font-size: 12px; color: var(--muted); }
+.dash__what { overflow: hidden; text-overflow: ellipsis; }
+.dash__who { font-size: 12px; color: var(--muted); }
+@media (max-width: 767px) { .dash .pl__bar .dash__tab:last-child { display: none; } .dash .pl__main { padding: 16px; } }
+/* the finished composition (under 1200px): the screen keeps its own height, so the week runs into
+   the main pane's foot and fades there, as a cut fragment does */
+[data-big-scene]:not(.is-live) .dash .pl__main { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
+/* a phone: the week stays on the larger screens, so the section keeps to one screen */
+@media (max-width: 639px) { .dash__week-h, .dash__week { display: none; } }
+/* the finished composition from 768 to 1279 (the screen in 7 columns, or stacked on a tablet): the
+   inspector's notes give their width to the table, so no column is cut */
+@media (min-width: 768px) and (max-width: 1279px) {
+  [data-big-scene]:not(.is-live) .dash.pl__ui { grid-template-columns: 160px minmax(0, 1fr); grid-template-areas: "bar bar" "side main"; }
+  [data-big-scene]:not(.is-live) .dash .pl__insp { display: none; }
+}
+
+/* ---------------------------------------------------------------- hardware: the card group's panels */
+#hardware .panel { --p-h: 336px; }
+/* 1024x768: the h2's two lines and a card of three lines leave 320px for the first row's panels, so the
+   section stays two screens */
+@media (min-width: 1024px) and (max-width: 1279px) { #hardware .panel { --p-h: 320px; } }
+/* a phone: the h2 and the first two cards (one of three lines) end on the first screen */
+@media (max-width: 639px) { #hardware .panel { --p-h: 160px; } }
+/* the arm's joints: the joint id in mono on a quiet tile, the angle in mono and a small bar */
+.ui-avatar.arm__j { --h: 60; font-size: 11px; font-weight: 500; background: var(--u-fill-2); color: var(--u-text-2); box-shadow: none; }
+.arm__bar { position: relative; display: inline-block; width: 56px; height: 4px; margin-left: 10px; vertical-align: middle; border-radius: 2px; background: var(--u-fill-3); overflow: hidden; }
+.arm__bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 2px; background: var(--u-ink); }
+/* the arm's one loop, one turn of the working joint's spinner per cycle (2.6 s, the window's own
+   cycle), so the card reads as a calm loop, not a blink */
+.arm .ui-win__st.is-work::before { animation-duration: 2.6s; }
+/* a status chip that is done (Holding, Assessed) in the muted ink, not the softer one, so it reads at
+   4.5:1 or more on the window */
+.ui-win__st.is-done { color: var(--u-muted); }
+/* the build step in progress: a quiet chip at the row's end */
+.ui-check .build__now { margin-left: auto; }
+
+/* ---------------------------------------------------------------- academy: the month, whole */
+#academy .frame--split { --ratio: 0px; min-height: 600px; }
+/* the calendar runs to the frame's foot (.to-edge): its list of dates keeps its tint down to the cut,
+   so a frame taller than the month (a tablet's second screen) shows the list area, not a blank card */
+#academy .ui-calendar { display: flex; flex-direction: column; }
+#academy .ui-cal__events { flex: 1 0 auto; align-content: start; }
+/* a tablet: the words and the month do not fit one screen, so the section is two (layout-v4.md, the
+   tablet --h: 2), as two rows like .g2: the words on the first screen, the frame filling the second
+   (the month taller than it at that width, so still cut by its foot with the fade) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #academy { --h: 2; }
+  #academy > .wrap { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: calc(var(--padt) + var(--padb) + var(--bar)); }
+}
+/* the semester programme: one band that runs under the whole month */
+.cal-band { display: flex; align-items: center; gap: 8px; margin: 0 16px 10px; padding: 7px 10px; border-radius: var(--u-r3); background: var(--u-fill-2); font-size: 12px; line-height: 16px; }
+.cal-band__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--u-accent); }
+.cal-band__name { font-weight: 500; }
+.cal-band__note { margin-left: auto; color: var(--u-muted); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- subjects: the frame on a tablet */
+/* a tablet: the words and the diagram's frame at 5:4 run past one screen, so the frame is cut to what
+   the screen leaves under the words (the section one screen, layout-v4.md) */
+@media (min-width: 640px) and (max-width: 1023px) { #subjects .frame--split { --ratio: 0px; height: max(260px, calc(100svh - 752px)); } }
+
+/* ---------------------------------------------------------------- platform: app-frame (sections-library.md) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+/* the window on the band's surface ground: its own surface is the paper, so it reads as one window */
+#platform .app { --fx-bg: color-mix(in oklab, var(--p-bg) 30%, white); }
+/* the open item fills its pane: the report's page with the note beside it, cut by the pane's foot */
+.app > .app__pane--open > .ui-doc { width: 100%; height: 100%; padding: 28px 252px 0 28px; }
+.app__pane--open .ui-doc__note { right: 28px; top: 196px; }
+.report__rubric { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; padding: 10px 0; border-block: 1px solid var(--u-line); }
+.report__key { margin-right: 4px; font-size: 12px; color: var(--u-muted); }
+@media (min-width: 1024px) and (max-width: 1279px) { .app > .app__pane--open > .ui-doc { padding-right: 236px; } }
+/* a phone: the pane is too narrow for the note beside the report, so the note goes and the report
+   takes the pane's width */
+@media (max-width: 639px) {
+  .app > .app__pane--open > .ui-doc { padding: 16px 16px 0; }
+  .app__pane--open .ui-doc__note { display: none; }
+}
+
+/* ---------------------------------------------------------------- demo: the form on --g-alt */
+#demo .demo__form { padding: var(--s-7); border-radius: var(--r-lg); background: var(--p-surface); }
+/* a phone: six fields one a row, the button and the reply line run past one screen, and two screens
+   would leave the first nearly empty; the four short fields go two a row (name and email, institution
+   and role), the message box takes two lines, and the empty status line takes no gap */
+@media (max-width: 639px) {
+  #demo .demo__form { padding: var(--s-5); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #demo .demo__form textarea { height: 72px; min-height: 72px; }
+  #demo .form__status:empty + p { margin-top: calc(-1 * var(--s-4)); }
+}
+
+/* ---------------------------------------------------------------- footer: the company line on a tablet */
+/* a tablet: the line has the column's full width above the four link columns, so it takes one line
+   there, and the close and the footer stay one screen at 768x1024 */
+@media (min-width: 640px) and (max-width: 1023px) { .closing__links .footer__lede { max-width: none; } }
+
+/* ---------------------------------------------------------------- subjects: the diagram on a phone */
+/* a phone: the frame fills the section's second screen; the hub keeps a square box in its middle, so
+   its seven labels lay out as on a square card and never run into each other */
+@media (max-width: 639px) { #subjects .frame--split > .dg { inset: 50% 0 auto; translate: 0 -50%; height: auto; aspect-ratio: 1; } }

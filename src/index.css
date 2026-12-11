@@ -1,0 +1,60 @@
+/* Tailwind without its preflight: the kit (public/assets/system.css) is the page's base, so nothing in
+   Tailwind resets a kit element. The theme and the utilities stay, for the inside of UI mocks only. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+/* Utilities come only from the shadcn components (src/components/ui). Tailwind never scans the
+   sections, the mocks or the skill's folders: the kit's own class names (.start-7, .grid, .fill,
+   .sticky ...) are also Tailwind utilities, and a generated one would move the kit's layout. */
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components/ui";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn's theme, mapped onto the page tokens (the :root block in index.html and system.css). --card,
+   --muted and --accent are not redefined here: they are the kit's own tokens already, and shadcn's
+   colour utilities read them through --color-card, --color-muted and --color-accent. */
+@theme inline {
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-display);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+}
+
+:root {
+  --background: var(--p-bg);
+  --foreground: var(--p-ink);
+  --card-foreground: var(--p-ink);
+  --popover: var(--p-bg);
+  --popover-foreground: var(--p-ink);
+  --primary: var(--p-action);
+  --primary-foreground: var(--p-action-ink);
+  --secondary: var(--p-surface);
+  --secondary-foreground: var(--p-ink);
+  --muted-foreground: var(--p-muted);
+  --accent-foreground: var(--p-accent-ink);
+  --destructive: color-mix(in oklab, #d92d20 72%, var(--p-ink));
+  --border: color-mix(in oklab, var(--p-ink) 11%, transparent);
+  --input: color-mix(in oklab, var(--p-ink) 20%, transparent);
+  --ring: var(--p-action);
+  --radius: var(--r-sm);
+}
