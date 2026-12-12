@@ -1,42 +1,107 @@
-// Prerender: the page's static HTML into dist/index.html, where the client hydrates it.
-// Runs after `vite build` (the client, into dist) and `vite build --ssr` (the SSR entry, into dist-ssr).
+// Prerender: each page's static HTML into dist/<page>/index.html, where the client hydrates it.
+// Runs after `vite build` (the client, every page, into dist) and `vite build --ssr` (the SSR entry,
+// into dist-ssr).
 //
-// The head is the source index.html's, byte for byte (Vite minifies inline <style>, and the :root block
-// stays exactly as start.mjs printed it), with only the entry script swapped for the tags Vite built.
-// React hydrates document.body itself, so the body holds exactly what renderToString printed: no
-// whitespace text between or after its nodes (comments are fine: hydration skips them). The image
-// preloads React's server renderer puts first go to the head, where they belong.
-import { readFileSync, writeFileSync, rmSync } from 'node:fs'
+// Each page's head is its own source HTML's, byte for byte (Vite minifies inline <style>, and the :root
+// block stays exactly as start.mjs printed it), with only the entry script swapped for the tags Vite
+// built for that page. React hydrates document.body itself, so the body holds exactly what
+// renderToString printed: no whitespace text between or after its nodes (comments are fine: hydration
+// skips them). The image preloads React's server renderer puts first go to the head, where they belong.
+//
+// The articles: the index (articles/index.html) like the four, and one page an article the build
+// publishes (src/entry-server.tsx articlePages: drafts are left out), all written from one template,
+// articles/_article.html, with that article's own head tags at its <!--article-head--> mark and a
+// modulepreload of its body's chunk (found in Vite's manifest). The template itself and the manifest
+// are removed from dist/ at the end.
+import { readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
-const srcHtml = readFileSync(path.join(root, 'index.html'), 'utf8')
-const distPath = path.join(root, 'dist', 'index.html')
-const built = readFileSync(distPath, 'utf8')
+const dist = path.join(root, 'dist')
 const ssrDir = path.join(root, 'dist-ssr')
-const { render } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
+const { render, articlePages, siteOrigin } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
+const manifestPath = path.join(dist, '.vite', 'manifest.json')
+const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
 
-// the tags Vite injected for the app (its module, its CSS, any preloads), in its order
-const appTags = built.match(/<(?:script|link)\b[^>]*\b(?:src|href)="\/app\/[^"]+"[^>]*>(?:<\/script>)?/g) || []
-if (!appTags.some((t) => t.startsWith('<script'))) throw new Error('prerender: no built app module in dist/index.html')
+const ARTICLE_TEMPLATE = 'articles/_article.html'
+const HEAD_MARK = '<!--article-head-->'
 
-const entry = '<script type="module" src="/src/main.tsx"></script>'
-const m = srcHtml.match(/^([\s\S]*?<\/head>\s*)<body([^>]*)>([\s\S]*?)<\/body>/)
-if (!m || !m[1].includes(entry)) throw new Error('prerender: index.html has no entry script or no <body>')
-const [, srcHead, bodyAttrs, srcBody] = m
-if (!srcBody.includes('<!--app-->')) throw new Error('prerender: no <!--app--> mark in the body')
+// a dynamic chunk and the chunks it imports, as modulepreload tags
+function preloadsFor(source) {
+  const seen = new Set()
+  const walk = (key) => {
+    const chunk = manifest[key]
+    if (!chunk || seen.has(chunk.file)) return
+    seen.add(chunk.file)
+    for (const k of chunk.imports || []) walk(k)
+  }
+  walk(source)
+  if (!seen.size) throw new Error(`prerender: no chunk for ${source} in Vite's manifest`)
+  return [...seen].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`)
+}
 
-let app = render()
-const hoisted = []
-app = app.replace(/^(?:<link\b[^>]*\/?>)+/, (links) => {
-  hoisted.push(...links.match(/<link\b[^>]*\/?>/g))
-  return ''
-})
-if (!/^<header class="nav"/.test(app)) throw new Error('prerender: the page does not start with header.nav')
+// The pages: the route render() takes, the source HTML (relative to the project, and to dist/ for the
+// built file), the entry script it names, and for an article where it is written, its head and preloads.
+// vite.config.ts lists the same source HTML files as its inputs.
+const PAGES = [
+  { route: '/', html: 'index.html', entry: '/src/main.tsx' },
+  { route: '/hardware/', html: 'hardware/index.html', entry: '/src/entries/hardware.tsx' },
+  { route: '/academy/', html: 'academy/index.html', entry: '/src/entries/academy.tsx' },
+  { route: '/platform/', html: 'platform/index.html', entry: '/src/entries/platform.tsx' },
+  { route: '/articles/', html: 'articles/index.html', entry: '/src/entries/articles.tsx' },
+  ...articlePages().map((a) => ({
+    route: a.route,
+    html: ARTICLE_TEMPLATE,
+    out: `articles/${a.slug}/index.html`,
+    entry: '/src/entries/article.tsx',
+    head: a.head,
+    preloads: preloadsFor(a.source),
+  })),
+]
 
-const head = srcHead.replace(entry, [...appTags, ...hoisted].join('\n'))
-const comments = (srcBody.match(/<!--(?!app-->)[\s\S]*?-->/g) || []).join('')
-writeFileSync(distPath, `${head}<body${bodyAttrs}>${comments}${app}</body></html>`)
+for (const { route, html, out = html, entry, head: ownHead, preloads = [] } of PAGES) {
+  const srcHtml = readFileSync(path.join(root, html), 'utf8')
+  const built = readFileSync(path.join(dist, html), 'utf8')
+  const where = `prerender ${route}`
+
+  // the tags Vite injected for this page's app (its module, its CSS, any preloads), in its order
+  const appTags = built.match(/<(?:script|link)\b[^>]*\b(?:src|href)="\/app\/[^"]+"[^>]*>(?:<\/script>)?/g) || []
+  if (!appTags.some((t) => t.startsWith('<script'))) throw new Error(`${where}: no built app module in dist/${html}`)
+  const ownPreloads = preloads.filter((p) => !appTags.some((t) => t.includes(p.match(/href="([^"]+)"/)[1])))
+
+  const tag = `<script type="module" src="${entry}"></script>`
+  const m = srcHtml.match(/^([\s\S]*?<\/head>\s*)<body([^>]*)>([\s\S]*?)<\/body>/)
+  if (!m || !m[1].includes(tag)) throw new Error(`${where}: ${html} has no entry script ${entry} or no <body>`)
+  const [, srcHead, bodyAttrs, srcBody] = m
+  if (!srcBody.includes('<!--app-->')) throw new Error(`${where}: no <!--app--> mark in the body of ${html}`)
+  if (ownHead !== undefined && !srcHead.includes(HEAD_MARK)) throw new Error(`${where}: no ${HEAD_MARK} mark in the head of ${html}`)
+
+  let app = await render(route)
+  const hoisted = []
+  app = app.replace(/^(?:<link\b[^>]*\/?>)+/, (links) => {
+    hoisted.push(...links.match(/<link\b[^>]*\/?>/g))
+    return ''
+  })
+  if (!/^<header class="nav(?: |")/.test(app)) throw new Error(`${where}: the page does not start with header.nav`)
+
+  let head = srcHead.replace(tag, [...appTags, ...ownPreloads, ...hoisted].join('\n'))
+  if (ownHead !== undefined) head = head.replace(HEAD_MARK, ownHead)
+  if (siteOrigin) {
+    const url = siteOrigin + route
+    head = head
+      .replace('<meta property="og:image" content="/', `<meta property="og:image" content="${siteOrigin}/`)
+      .replace('</head>', `<link rel="canonical" href="${url}">\n<meta property="og:url" content="${url}">\n</head>`)
+  }
+  if (route === '/' && app.includes('mailto:hello@prokits.example')) {
+    console.warn('Demo requests still use a placeholder. Set VITE_DEMO_ENDPOINT or VITE_DEMO_EMAIL before launch.')
+  }
+  const comments = (srcBody.match(/<!--(?!app-->)[\s\S]*?-->/g) || []).join('')
+  mkdirSync(path.dirname(path.join(dist, out)), { recursive: true })
+  writeFileSync(path.join(dist, out), `${head}<body${bodyAttrs}>${comments}${app}</body></html>`)
+  console.log(`prerender: dist/${out}, ${app.length} characters of markup in <body>, ${hoisted.length + ownPreloads.length} preloads to the head`)
+}
+
+rmSync(path.join(dist, ARTICLE_TEMPLATE), { force: true })
+rmSync(path.join(dist, '.vite'), { recursive: true, force: true })
 rmSync(ssrDir, { recursive: true, force: true })
-console.log(`prerender: dist/index.html, ${app.length} characters of markup in <body>, ${hoisted.length} preloads to the head`)

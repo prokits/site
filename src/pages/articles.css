@@ -1,0 +1,237 @@
+/* The article pages: the index (/articles/) and every article (/articles/<slug>/), from
+   .taste-skill/plan-articles.md. The kit sizes every main > section to whole screens; an article is as
+   long as it is, so main's children here are plain blocks (div, article) with their own padding, on the
+   kit's .wrap and its 12 columns. The body's type is in src/articles/prose.css. */
+
+/* the reading grey the hero leads use: the ink 60/40 with the muted */
+.ax, .ar { --read: color-mix(in oklab, var(--ink) 60%, var(--muted)); }
+
+/* ---------------------------------------------------------------- a cover's frame */
+/* a photograph cut to its frame's shape, with a 1px hairline inside the edge so a pale one keeps it */
+.cover-frame { position: relative; overflow: clip; background: var(--surface); }
+.cover-frame img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.cover-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+
+/* ================================================================ the index */
+main.ax { padding-bottom: 80px; }
+
+/* the h1 in columns 1-6, the lead in 8-12 with its last line on the h1's baseline */
+.ax-top {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: last baseline;
+  padding-top: calc(var(--nav) + 72px);
+}
+.ax-top > h1 { grid-column: 1 / span 6; }
+.ax-top__lead { grid-column: 8 / span 5; font-size: var(--t-lead); line-height: 1.5; color: var(--read); }
+@media (max-width: 1023px) {
+  .ax-top > h1, .ax-top__lead { grid-column: 1 / -1; }
+  .ax-top__lead { margin-top: var(--s-4); max-width: 60ch; }
+}
+@media (max-width: 639px) { .ax-top { padding-top: calc(var(--nav) + 48px); } }
+
+/* ---------------------------------------------------------------- the featured article */
+.ax-feat { margin-top: 56px; }
+.feat { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); color: var(--ink); }
+.feat__cover { grid-column: 1 / span 7; align-self: start; aspect-ratio: 3 / 2; border-radius: var(--r-lg); }
+.feat__words { grid-column: 8 / span 5; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-width: 0; }
+.feat__title {
+  margin-top: var(--s-3); font-size: clamp(28px, 1.14vw + 23.5px, 40px); line-height: 1.1; font-weight: 500;
+  letter-spacing: -0.03em; text-wrap: balance;
+}
+.feat__desc { margin-top: var(--s-4); font-size: var(--t-body); line-height: 1.55; color: var(--read); }
+.feat__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+.feat__byline { font: 400 13px/1.5 var(--font-mono); color: var(--muted); }
+.feat__go { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 500; white-space: nowrap; }
+.feat__label { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color var(--m-out, 120ms) var(--ease); }
+.feat:focus-visible { outline-offset: 6px; border-radius: var(--r-lg); }
+/* under 1024 the cover runs across and the words follow it */
+@media (max-width: 1023px) {
+  .feat__cover, .feat__words { grid-column: 1 / -1; }
+  .feat__cover { aspect-ratio: 16 / 10; }
+  .feat__words { margin-top: 20px; }
+}
+
+/* ---------------------------------------------------------------- the list */
+.ax-list { margin-top: 72px; }
+.ax-list__h, .ar-more__h { font-size: var(--t-h3); line-height: 1.2; margin-bottom: var(--s-5); }
+
+/* a row: thumbnail in 1-3, the words in 4-10, the arrow at the right edge of 12; one link */
+.alist { border-bottom: 1px solid var(--line); }
+.arow {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center;
+  padding-block: var(--s-5); border-top: 1px solid var(--line); color: var(--ink);
+  transition: border-color var(--dur) var(--ease);
+}
+.arow__thumb { grid-column: 1 / span 3; aspect-ratio: 16 / 10; border-radius: var(--r-md); }
+.arow__words { grid-column: 4 / span 7; min-width: 0; }
+/* a tablet: the words take column 11 as well, so the meta line keeps the tag in one piece */
+@media (min-width: 640px) and (max-width: 1023px) { .arow__words { grid-column: 4 / span 8; } }
+.arow__title { font-size: var(--t-h3); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+.arow__desc {
+  margin-top: var(--s-2); font-size: var(--t-body); line-height: 1.55; color: var(--read);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.arow__meta { margin-top: var(--s-3); font: 400 13px/1.5 var(--font-mono); color: var(--muted); }
+.arow__arrow {
+  grid-column: 12; justify-self: end; width: 16px; height: 16px; color: var(--muted);
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.arow:focus-visible { outline-offset: 4px; border-radius: var(--r-sm); }
+/* a phone: the words at the left, an 88px square at the right, no arrow, the description on one line */
+@media (max-width: 639px) {
+  .arow { grid-template-columns: minmax(0, 1fr) 88px; column-gap: var(--s-4); align-items: start; padding-block: 20px; }
+  .arow__words { grid-column: 1; grid-row: 1; }
+  .arow__thumb { grid-column: 2; grid-row: 1; aspect-ratio: 1; border-radius: var(--r-sm); }
+  .arow__title { font-size: 20px; line-height: 1.25; }
+  .arow__desc { -webkit-line-clamp: 1; line-clamp: 1; }
+  .arow__arrow { display: none; }
+}
+
+/* ---------------------------------------------------------------- hover and focus */
+/* a photograph grows to 1.03 inside its frame (600ms in, the kit's 400 back); a row's rule turns ink and
+   its arrow moves 4px and turns ink; the featured label takes its underline and its arrow the kit's move */
+.feat__cover img, .arow__thumb img { transition: transform var(--m-image-out, 400ms) var(--ease); }
+:is(.feat, .arow):focus-visible .cover-frame img { transform: scale(1.03); transition-duration: var(--m-image, 600ms); }
+.arow:focus-visible { border-top-color: var(--ink); }
+.arow:focus-visible .arow__arrow { transform: translateX(4px); color: var(--ink); }
+.feat:focus-visible .feat__label { text-decoration-color: currentColor; }
+.feat:focus-visible .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in, 150ms); }
+.feat:focus-visible .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in, 150ms); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.feat, .arow):hover .cover-frame img { transform: scale(1.03); transition-duration: var(--m-image, 600ms); }
+  .arow:hover { border-top-color: var(--ink); }
+  .arow:hover .arow__arrow { transform: translateX(4px); color: var(--ink); }
+  .feat:hover .feat__label { text-decoration-color: currentColor; }
+  .feat:hover .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in, 150ms); }
+  .feat:hover .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in, 150ms); }
+}
+/* reduced motion: the colours still change; nothing moves or scales (the kit's rule) */
+@media (prefers-reduced-motion: reduce) {
+  :is(.feat, .arow) .cover-frame img, .arow .arow__arrow, .feat .m-arrow__head { transform: none !important; }
+  .feat .m-arrow__stem { opacity: 1; transform: none; }
+}
+
+/* ================================================================ the article */
+/* the header: breadcrumb, title, description, byline, cover */
+.ar-head { padding-top: calc(var(--nav) + 56px); }
+@media (max-width: 639px) { .ar-head { padding-top: calc(var(--nav) + 40px); } }
+
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.crumbs__home { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; color: var(--ink); }
+.crumbs__home svg {
+  width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--m-out, 120ms) var(--ease);
+}
+.crumbs__home:focus-visible svg { transform: translateX(-3px); transition-duration: var(--m-in, 150ms); }
+@media (hover: hover) and (pointer: fine) { .crumbs__home:hover svg { transform: translateX(-3px); transition-duration: var(--m-in, 150ms); } }
+@media (prefers-reduced-motion: reduce) { .crumbs__home svg { transform: none !important; } }
+@media (max-width: 639px) { .crumbs__home { min-height: 44px; } }
+
+/* the h1 at most nine columns wide */
+.ar-head__title {
+  margin-top: 20px; font-size: clamp(34px, 2.48vw + 24.3px, 60px); line-height: 1.05; font-weight: 500;
+  letter-spacing: -0.03em; text-wrap: balance;
+  max-width: calc((100% - 11 * var(--gutter)) / 12 * 9 + 8 * var(--gutter));
+}
+@media (max-width: 639px) { .ar-head__title { max-width: none; } }
+.ar-head__desc { margin-top: 20px; max-width: 60ch; font-size: var(--t-lead); line-height: 1.5; color: var(--read); }
+
+/* the byline: the initials on an ink disc, the name, the date and reading time in mono; a phone puts the
+   mono part under the name */
+.byline { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-6); }
+.byline__disc {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink); color: var(--bg); font: 500 13px/1 var(--font-text); letter-spacing: 0.02em;
+}
+.byline__text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-3); row-gap: 2px; min-width: 0; }
+.byline__name { font-size: var(--t-small); line-height: 1.5; font-weight: 500; }
+.byline__meta { font: 400 13px/1.5 var(--font-mono); color: var(--muted); }
+@media (max-width: 639px) { .byline__text { flex-direction: column; align-items: flex-start; } }
+
+/* the cover: the .wrap's width at 2:1 (3:2 on a phone) */
+.ar-cover { margin-top: var(--s-7); aspect-ratio: 2 / 1; border-radius: var(--r-lg); }
+.ar-cover > picture { display: block; height: 100%; }
+@media (max-width: 639px) { .ar-cover { margin-top: var(--s-6); aspect-ratio: 3 / 2; } }
+
+/* ---------------------------------------------------------------- the body's grid */
+/* "On this page" in columns 1-3 from 1024 up, the body from column 4 */
+.ar-body { margin-top: var(--s-8); align-items: start; }
+@media (max-width: 639px) { .ar-body { margin-top: 40px; } }
+.ar-toc { display: none; }
+.ar-main { min-width: 0; }
+@media (min-width: 1024px) {
+  .ar-toc {
+    display: block; grid-column: 1 / span 3; position: sticky; top: calc(var(--nav) + 32px);
+    max-height: calc(100vh - var(--nav) - 64px); max-height: calc(100svh - var(--nav) - 64px); overflow-y: auto;
+    overscroll-behavior: contain; scrollbar-width: thin; padding-right: var(--s-4);
+  }
+  .ar-main { grid-column: 4 / -1; }
+}
+
+/* the contents list: a 1px rail down its left edge, a 2px ink marker on it beside the section being read */
+.toc__h { margin-bottom: var(--s-4); }
+.toc__rail { position: relative; border-left: 1px solid var(--line); }
+.toc__list > li + li { margin-top: var(--s-2); }
+.toc__link {
+  display: block; padding-left: var(--s-4); font-size: var(--t-small); line-height: 1.5; color: var(--muted);
+  text-wrap: balance; transition: color var(--dur) var(--ease);
+}
+.toc__link:hover, .toc__link[aria-current] { color: var(--ink); }
+.toc__link:focus-visible { outline-offset: 0; }
+.toc__marker {
+  position: absolute; left: -1.5px; top: 0; width: 2px; height: 1px; background: var(--ink); opacity: 0;
+  transform-origin: 0 0; pointer-events: none;
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+.toc__marker.is-jump { transition: opacity 200ms var(--ease); }
+
+/* under 1024: the same list, closed, in a surface panel above the body */
+.toc-m { display: none; }
+@media (max-width: 1023px) {
+  .toc-m { display: block; margin-bottom: 40px; max-width: 680px; background: var(--surface); border-radius: var(--r-md); }
+}
+.toc-m__sum {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 48px; padding: 0 20px;
+  font-size: var(--t-small); font-weight: 500; list-style: none; cursor: pointer; border-radius: var(--r-md);
+}
+.toc-m__sum::-webkit-details-marker { display: none; }
+.toc-m__chev {
+  flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease);
+}
+.toc-m[open] .toc-m__chev { transform: rotate(180deg); }
+.toc-m__list { padding: var(--s-1) 20px 20px; }
+@media (max-width: 639px) { .toc-m__list .toc__link { padding-block: 6px; } .toc-m__list .toc__list > li + li { margin-top: 0; } }
+
+/* after the body: a hairline in the body's column, then two more articles across the .wrap */
+.ar-end { margin-top: var(--s-8); max-width: 680px; border-top: 1px solid var(--line); }
+.ar-more { padding-top: var(--s-7); padding-bottom: var(--s-9); }
+.ar-more__all { margin-top: var(--s-5); }
+
+/* ---------------------------------------------------------------- reading progress */
+/* a 2px accent bar on the nav's foot, scaled by the reader's own scroll (ArticlePage useReading) */
+.ar-progress { position: fixed; z-index: 51; top: calc(var(--nav) - 2px); left: 0; right: 0; height: 2px; pointer-events: none; }
+.ar-progress > span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+:root:has(.nav.is-open) .ar-progress { visibility: hidden; }
+
+/* ---------------------------------------------------------------- the entrance */
+/* on load the parts rise 10px and fade in, 50ms apart (--i): only once the head's script has set
+   m-enter, never for reduced motion, and not after a view transition (vt-in), which brings the page in
+   itself. The words are in the static HTML either way. */
+@keyframes ar-rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.m-enter:not(.vt-in, [data-motion="off"]) [data-rise] { animation: ar-rise 500ms var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+}
+
+/* ---------------------------------------------------------------- the view transition */
+/* from the index to an article and back: the page crossfades, the nav stays still above it, and each
+   cover (named cover-<slug> in the markup, src/articles/covers.ts) grows from the list into the article.
+   Both page kinds opt in; no other page does. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+header.nav { view-transition-name: nav; }
+.cover-frame { view-transition-class: cover; }
+::view-transition-group(nav) { z-index: 2; }
+::view-transition-group(.cover) { animation-duration: 420ms; animation-timing-function: var(--ease); }
+::view-transition-old(.cover), ::view-transition-new(.cover) { height: 100%; object-fit: cover; }

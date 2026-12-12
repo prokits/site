@@ -1,5 +1,6 @@
 # Cuts the hero film from its seven source clips (CREDITS.md): 2.8 s of each at 25 fps, one grade,
-# a wide crop and a square crop, and a poster from the first frame of each cut. Needs ffmpeg.
+# a wide crop and a square crop, and a JPEG poster from the first frame of each cut. Needs ffmpeg.
+# Then run scripts/optimise-media.sh: it encodes the AV1 versions and turns the posters into WebP.
 #   python3 scripts/build-reel.py <folder holding the sources as <id>.mp4> [out folder, default public/media]
 # To re-cut: change a clip's id, its in-point (start, seconds) or its crop offset (y for the wide cut,
 # x for the square one, in pixels of the scaled frame). Keep seven clips of SEG seconds, or change

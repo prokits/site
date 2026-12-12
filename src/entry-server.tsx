@@ -1,8 +1,51 @@
+import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
+import { articles } from 'virtual:articles'
+import { loaders } from 'virtual:article-loaders'
+import { articleHead } from './articles/head.ts'
+import { articleHref } from './articles/meta.ts'
+import type { Route } from './site.ts'
 import Page from './Page.tsx'
+import HardwarePage from './pages/HardwarePage.tsx'
+import AcademyPage from './pages/AcademyPage.tsx'
+import PlatformPage from './pages/PlatformPage.tsx'
+import ArticlesPage from './pages/ArticlesPage.tsx'
+import ArticlePage from './pages/ArticlePage.tsx'
 
-// Built by `vite build --ssr` and called by scripts/prerender.mjs: the page's markup as static HTML,
-// so every word exists with scripts off and before the kit's scripts run.
-export function render(): string {
-  return renderToString(<Page />)
+const siteUrl = import.meta.env.VITE_SITE_URL?.trim()
+export const siteOrigin = siteUrl ? new URL(siteUrl).origin : ''
+if (siteUrl && (!/^https?:\/\//.test(siteOrigin) || new URL(siteUrl).href !== `${siteOrigin}/`)) {
+  throw new Error('VITE_SITE_URL must be an HTTP or HTTPS origin without a path, query or fragment.')
+}
+
+// Built by `vite build --ssr` and called by scripts/prerender.mjs once a route: that page's markup as
+// static HTML, so every word exists with scripts off and before the kit's scripts run.
+const PAGES: Record<string, () => ReactElement> = {
+  '/': () => <Page />,
+  '/hardware/': () => <HardwarePage />,
+  '/academy/': () => <AcademyPage />,
+  '/platform/': () => <PlatformPage />,
+  '/articles/': () => <ArticlesPage />,
+}
+
+export async function render(route: Route): Promise<string> {
+  const page = PAGES[route]
+  if (page) return renderToString(page())
+  // an article: its body is its own module, loaded here as the browser will load it
+  const meta = articles.find((a) => articleHref(a.slug) === route)
+  const load = meta && loaders[meta.slug]
+  if (!meta || !load) throw new Error(`render: no page for the route ${route}`)
+  const { default: Content } = await load()
+  return renderToString(<ArticlePage meta={meta} Content={Content} />)
+}
+
+// The articles the build publishes (drafts are left out by the scan): each one's route, its source
+// file (the prerender finds its chunk in Vite's manifest by it) and its own head tags.
+export function articlePages(): Array<{ route: Route; slug: string; source: string; head: string }> {
+  return articles.map((a) => ({
+    route: articleHref(a.slug),
+    slug: a.slug,
+    source: `content/articles/${a.slug}/index.mdx`,
+    head: articleHead(a, siteOrigin),
+  }))
 }

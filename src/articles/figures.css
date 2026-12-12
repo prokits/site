@@ -1,0 +1,42 @@
+/* The classes an article's figures draw with (content/articles/README.md lists them for writers).
+   A figure is an inline <svg class="fg"> inside <Figure>, so it takes the page's fonts and the colours
+   of the panel it sits on. Nothing in a figure names a colour itself: change the palette in the page's
+   :root and every figure follows. Sizes are in the SVG's own units; a figure is drawn on a viewBox 640
+   wide (880 for a wide one) and shown at about that many pixels, so 12 units of text is about 12px. */
+.fg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* lines: a signal, a wire, a curve */
+.fg-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fg-line--accent { stroke: var(--accent); }
+.fg-line--muted { stroke: var(--muted); }
+.fg-line--thin { stroke-width: 1; }
+.fg-line--bold { stroke-width: 2; }
+/* a dashed guide (a sample instant, a threshold, a setpoint), an axis and a plot's grid */
+.fg-guide { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.fg-guide--accent { stroke: var(--accent); }
+.fg-axis { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: square; }
+.fg-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+
+/* fills: a dot, an arrowhead, a shaded span of time */
+.fg-fill { fill: var(--ink); stroke: none; }
+.fg-fill--accent { fill: var(--accent); }
+.fg-fill--muted { fill: var(--muted); }
+.fg-fill--paper { fill: var(--p-bg); }
+.fg-fill--soft { fill: color-mix(in oklab, var(--ink) 7%, transparent); }
+.fg-fill--accent-soft { fill: color-mix(in oklab, var(--accent) 14%, transparent); }
+
+/* a block-diagram node (give the <rect> rx="8"): paper on the panel, or solid ink for the one that matters */
+.fg-box { fill: var(--p-bg); stroke: var(--line-strong); stroke-width: 1; }
+.fg-box--ink { fill: var(--ink); stroke: none; }
+.fg-box--accent { fill: color-mix(in oklab, var(--accent) 10%, var(--p-bg)); stroke: color-mix(in oklab, var(--accent) 55%, transparent); }
+
+/* text: mono for values, bits and units; the text face for the names of things */
+.fg-text { font-family: var(--font-mono); font-size: 12px; font-weight: 400; fill: var(--muted); }
+.fg-text--ink { fill: var(--ink); }
+.fg-text--paper { fill: var(--p-bg); }
+/* the accent, darkened a step so 12px of it still reads on the panel */
+.fg-text--accent { fill: color-mix(in oklab, var(--accent) 82%, var(--ink)); }
+.fg-text--sm { font-size: 11px; }
+.fg-name { font-family: var(--font-text); font-size: 13px; font-weight: 500; letter-spacing: -0.005em; fill: var(--ink); }
+.fg-name--paper { fill: var(--p-bg); }
+.fg-name--muted { fill: var(--muted); font-weight: 400; }

@@ -9,12 +9,13 @@ export function Arrow() {
 }
 
 // The client's mark (both discs and the red lens) as a small brand glyph inside a UI mock.
-// Lazy below the fold; the hero's window passes eager, as it is on the first screen.
+// Lazy below the fold; the hero's window passes eager, as it is on the first screen. The path is
+// root-absolute: the nav's menu cards draw it on every page, /hardware/ and the others too.
 export function MarkGlyph({ eager = false }: { eager?: boolean }) {
   return (
     <img
       className="pk-glyph"
-      src="brand/prokits-mark-ink.svg"
+      src="/brand/prokits-mark-ink.svg"
       alt=""
       width={9}
       height={16}
