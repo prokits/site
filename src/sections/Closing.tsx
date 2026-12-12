@@ -1,83 +1,43 @@
-import { vars } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Arrow } from '@/components/Arrow'
+import { ArrowUp } from 'lucide-react'
+import { demoHref, homeHref, type PageId } from '@/site.ts'
 
-// footer.closing#contact: row 1 the dealt close (close-type: the h2, the small line, the one big button),
-// row 2 footer-columns (the logo and the client's tagline, four columns named and ordered as the nav,
-// the legal row). No Privacy or Terms (no such pages), no socials, no credits (no third-party pictures).
-const COLUMNS: Array<[string, string, string[]]> = [
-  ['Hardware', '#hardware', ['Preassembled robotic arms', 'Robotics development kits', 'AI edge-computing kits', 'Complete laboratory equipment']],
-  [
-    'Academy',
-    '#academy',
-    [
-      'AI and robotics workshops',
-      'Faculty development programmes',
-      'Industry-oriented bootcamps',
-      'Semester-long programmes',
-      'Project-based learning',
-    ],
-  ],
-  [
-    'Platform',
-    '#platform',
-    ['Learning management', 'Lab management', 'Hardware monitoring', 'Student assessment', 'Institutional dashboards'],
-  ],
-  [
-    'Subjects',
-    '#subjects',
-    [
-      'Robotics and automation',
-      'Artificial intelligence and machine learning',
-      'Computer vision',
-      'Embedded systems and\u00a0IoT',
-      'Autonomous systems',
-      'Industrial automation',
-      'Physical AI',
-    ],
-  ],
-]
+type ClosingProps = { page: PageId; h2?: string; line?: string }
 
-export function Closing() {
+export function Closing({
+  page,
+  h2 = 'Planning a teaching lab?',
+  line = 'Talk to us about the equipment and training your department needs.',
+}: ClosingProps) {
   return (
-    <footer className="footer closing" id="contact" style={vars({ "--hm": 2 })} aria-labelledby="close-h">
+    <footer className="site-footer" id="contact">
       <div className="wrap">
-        <div className="closing__cta close--type">
-          <div className="section-head">
-            <h2 id="close-h">A robotics and AI lab from one supplier</h2>
-            <p className="t-small muted">Hardware, programmes and a platform across 7 subject areas.</p>
+        {page !== 'home' && (
+          <div className="footer-demo">
+            <div><h2>{h2}</h2><p>{line}</p></div>
+            <Button asChild><a href={demoHref(page)}>Book a Demo<Arrow /></a></Button>
           </div>
-          <Button asChild variant="primary" size="xl">
-            <a href="#demo">
-              Book a Demo
-              <Arrow />
-            </a>
-          </Button>
+        )}
+        <div className="footer-map">
+          <a href={page === 'home' ? '#top' : '/'} className="footer-logo">
+            <img src="/brand/prokits-logo-paper.svg" alt="Prokits" width={208} height={48} loading="lazy" />
+          </a>
+          <nav aria-label="Products">
+            <a href="/hardware/">Hardware</a>
+            <a href="/academy/">Academy</a>
+            <a href="/platform/">Platform</a>
+          </nav>
+          <nav aria-label="Resources">
+            <a href={homeHref(page, '#subjects')}>Subjects</a>
+            <a href="/articles/">Articles</a>
+            <a href={demoHref(page)}>Book a Demo</a>
+          </nav>
+          <a className="to-top" href="#top" aria-label="Back to top"><ArrowUp aria-hidden="true" size={20} /></a>
         </div>
-        <div className="closing__links">
-          <div className="grid">
-            <div className="span-4 stack-4">
-              <a className="nav__logo" href="#top">
-                <img src="brand/prokits-logo-ink.svg" alt="Prokits" width={104} height={24} loading="lazy" />
-              </a>
-              <p className="footer__lede">Building the next generation of industry-ready talent.</p>
-            </div>
-            {COLUMNS.map(([head, href, links]) => (
-              <div key={head} className="span-2 footer__col">
-                <h3>{head}</h3>
-                <ul>
-                  {links.map((l) => (
-                    <li key={l}>
-                      <a href={href}>{l}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="footer__legal">
-            <span>&copy; 2026 Prokits</span>
-          </div>
+        <div className="footer-fine">
+          <span>© 2026 Prokits</span>
+          <span>Film and photography via Pexels</span>
         </div>
       </div>
     </footer>

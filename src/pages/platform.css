@@ -1,0 +1,310 @@
+/* The /platform/ page's own CSS (src/entries/platform.tsx loads it after src/page.css). Only what sits
+   inside a visual and the kit lacks, scoped to this page's section ids (#session, #modules, #roles,
+   #statement) or to the page's prefix (.pf-): the hero's collage cards, the platform's chrome that every
+   window on the page shares, the session window, the five module screens, the role cards' panels and the
+   statement's size. Layout, type, spacing, grounds and buttons are the kit's (public/assets). */
+
+/* ---------------------------------------------------------------- one paper for every window */
+/* every drawn window of the platform stands on the same paper as the home page's (src/page.css #platform):
+   the page's pink paper lifted towards white, so the UI is one step off every ground it sits on */
+:root { --pf-paper: color-mix(in oklab, var(--p-bg) 30%, white); }
+.pf-collage, #session .pf-app, #modules .pf-screen, #roles .stage { --fx-bg: var(--pf-paper); --frag: var(--pf-paper); }
+
+/* ---------------------------------------------------------------- the platform's chrome */
+/* the bar every window has: the dots, the mark and the crumb (the module first), and a slot at its right */
+.pf-bar { display: flex; align-items: center; gap: 14px; height: 44px; min-width: 0; padding: 0 12px 0 14px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); }
+.pf-crumb { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; font-size: 13px; line-height: 16px; color: var(--u-muted); white-space: nowrap; }
+.pf-crumb .pk-glyph { height: 14px; }
+.pf-crumb__part { display: inline-flex; gap: 8px; flex: none; }
+.pf-crumb__part i { font-style: normal; color: var(--u-muted); }
+.pf-crumb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--u-ink); }
+.pf-search { flex: none; }
+
+/* a state: its glyph and its word. Running a filled disc, idle a ring, needs attention a triangle,
+   offline a struck ring (on a dashed outline), so no state is told by colour alone; the accent only on
+   what is live now (.pf-st--live) */
+.pf-glyph { flex: none; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.pf-glyph__cut { stroke: var(--u-bg); stroke-width: 1.4; fill: none; }
+.pf-glyph__dot { fill: var(--u-bg); stroke: none; }
+.pf-st {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; height: 22px; padding: 0 8px; border-radius: 6px;
+  font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--u-muted);
+  box-shadow: inset 0 0 0 1px var(--u-line-2);
+}
+.pf-st--running { color: var(--u-ink); }
+.pf-st--attention { color: var(--u-ink); background: var(--u-fill-2); }
+.pf-st--offline { box-shadow: none; outline: 1px dashed color-mix(in oklab, var(--u-ink) 28%, transparent); outline-offset: -1px; }
+.pf-st--live { color: var(--u-accent-text); background: var(--u-tint); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--u-accent) 22%, transparent); }
+.pf-st--live .pf-glyph { color: var(--u-accent); }
+.pf-st--attention .pf-glyph__cut, .pf-st--attention .pf-glyph__dot { stroke: var(--u-fill-2); }
+.pf-st--attention .pf-glyph__dot { fill: var(--u-fill-2); }
+
+/* ---------------------------------------------------------------- hero: the collage's cards */
+/* the cards are parts of the same app as the windows below: the paper, a hairline, the radius, the text
+   face, the chips. Sized in container units of the collage, never under 13px (the demo's floor) */
+.pf-collage { container-type: inline-size; }
+.pf-collage .ly-piece { left: var(--l); top: var(--t); width: var(--w); height: var(--h, auto); }
+/* a phone's collage (about 340px): the first set's card stands above the photograph, whole, and its
+   note goes (a phone shows only the first set) */
+@container (max-width: 440px) {
+  .pf-collage .ly-piece { left: var(--l-s, var(--l)); top: var(--t-s, var(--t)); width: var(--w-s, var(--w)); height: var(--h-s, var(--h, auto)); }
+  .pf-collage .ly-piece.pf-cc.pf-cc--wide { display: none; }
+}
+.pf-collage .ly-piece.pf-cc {
+  display: grid; align-content: start; gap: max(6px, 1.2cqw);
+  padding: max(10px, 2.2cqw) max(12px, 2.6cqw);
+  background: var(--u-bg); color: var(--u-ink); border: 1px solid var(--u-border);
+  font: 400 max(13px, 2.05cqw)/1.3 var(--font-text); letter-spacing: -0.003em;
+}
+.pf-cc .ui-icon { width: max(13px, 2.1cqw); height: max(13px, 2.1cqw); }
+.pf-cc .pf-glyph { width: max(10px, 1.55cqw); height: max(10px, 1.55cqw); }
+.pf-cc__label { display: flex; align-items: center; gap: max(6px, .9cqw); min-width: 0; font-size: max(13px, 1.9cqw); font-weight: 500; color: var(--u-muted); white-space: nowrap; overflow: hidden; }
+.pf-cc__label i { font-style: normal; }
+.pf-cc__title { font-size: max(15px, 2.7cqw); line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
+.pf-cc__rows { display: grid; }
+.pf-cc__row { display: flex; align-items: center; justify-content: space-between; gap: max(8px, 1.6cqw); min-width: 0; padding-block: max(6px, 1.05cqw); border-top: 1px solid var(--u-line); white-space: nowrap; }
+.pf-cc__row:last-child { padding-bottom: 0; }
+.pf-cc__muted { color: var(--u-muted); }
+.pf-cc__file { display: inline-flex; align-items: center; gap: max(6px, .9cqw); font-weight: 500; }
+.pf-cc__file .ui-icon { color: var(--u-muted); }
+.pf-cc__stack { display: grid; min-width: 0; }
+.pf-cc__stack b { font-weight: 500; }
+.pf-cc__stack > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-cc__time { font-size: max(13px, 1.9cqw); color: var(--u-muted); }
+.pf-cc__state { display: inline-flex; align-items: center; gap: max(6px, .9cqw); color: var(--u-text-2); }
+.pf-cc .pf-st { height: auto; padding: .32em .6em; font-size: max(13px, 1.9cqw); gap: max(6px, .9cqw); }
+.pf-cc__btn { justify-self: start; display: inline-flex; align-items: center; height: max(28px, 4.6cqw); margin-top: max(4px, .6cqw); padding: 0 max(10px, 1.7cqw); border-radius: max(6px, 1.1cqw); background: var(--u-ink); color: var(--u-bg); font-weight: 500; white-space: nowrap; }
+/* a small one-line card: a mark (an avatar, a state) and two short lines */
+.pf-collage .ly-piece.pf-cc--note { display: flex; align-items: center; gap: max(10px, 1.6cqw); }
+.pf-cc__av.ui-avatar { width: max(28px, 4.8cqw); height: max(28px, 4.8cqw); font-size: max(12px, 1.8cqw); }
+.pf-cc__ico { display: grid; place-items: center; flex: none; width: max(28px, 4.8cqw); height: max(28px, 4.8cqw); border-radius: 50%; background: var(--u-fill-2); color: var(--u-ink); }
+.pf-cc__ico .pf-glyph { width: max(12px, 2cqw); height: max(12px, 2cqw); }
+.pf-cc__ico .pf-glyph__cut { stroke: var(--u-fill-2); } .pf-cc__ico .pf-glyph__dot { fill: var(--u-fill-2); }
+/* the room's ten stations, each its state's glyph on a tile */
+.pf-cc__stations { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: max(4px, .8cqw); }
+.pf-cc__station { display: grid; place-items: center; aspect-ratio: 1; border-radius: max(5px, .9cqw); background: var(--u-fill-2); color: var(--u-ink); }
+.pf-cc__station:is(.is-idle, .is-offline) { color: var(--u-muted); background: var(--u-fill); box-shadow: inset 0 0 0 1px var(--u-line); }
+.pf-cc__station .pf-glyph__cut, .pf-cc__station .pf-glyph__dot { stroke: var(--u-fill-2); }
+.pf-cc__station .pf-glyph__dot { fill: var(--u-fill-2); }
+/* the term's weekly sessions: ink bars, this week's (live) the one accent */
+.pf-cc__bars { display: flex; align-items: flex-end; gap: max(3px, .7cqw); height: max(44px, 9cqw); padding-bottom: 1px; border-bottom: 1px solid var(--u-line); }
+.pf-cc__bars i { flex: 1; height: calc(var(--v) * 100%); border-radius: 3px 3px 1px 1px; background: var(--u-fill-3); }
+.pf-cc__bars i:last-child { background: var(--u-accent); }
+
+/* ---------------------------------------------------------------- modules: the tour */
+/* the kit's tabs-tour: the words and the tabs on span-5, the lit frame on span-6 start-7 down to the
+   section's foot, the shown tab's screen rising out of its foot (.at-rise.fit.to-edge, 40px in) */
+#modules .pf-tour__text { display: flex; flex-direction: column; gap: var(--s-6); }
+#modules .pf-tour__text > .section-head { margin-bottom: 0; }
+#modules .pf-panel .t-lead { max-width: 42ch; }
+/* one height for every panel: they share one cell, and a panel system.js hides keeps its place unseen
+   (visibility, so it is still out of the reading order), so the words under the tabs never move */
+#modules .pf-panels { display: grid; }
+#modules .pf-panels > [role="tabpanel"] { grid-area: 1 / 1; }
+#modules .pf-panels > [role="tabpanel"][hidden] { display: block !important; visibility: hidden; }
+/* the frame centres a rising piece by its true width (system.css .frame > .stage > .at-rise, --w): the
+   screens are 548px, 40px in at 1440, 24px in where the frame is narrower */
+#modules .pf-tour__frame { --ay: 40px; --ay-sm: 20px; --ax-sm: 16px; }
+#modules .pf-screen { --w: 548px; }
+/* the screens keep the page's ink and accent on the lit ground (frame--lit turns --ink to the ground's) */
+#modules .pf-screen { --fx-ink: var(--p-ink); --fx-muted: var(--p-muted); --fx-accent: var(--p-accent); --fx-accent-ink: var(--p-accent-ink); }
+@media (max-width: 1023px) {
+  #modules .pf-tour { gap: var(--s-7); }
+  #modules .pf-tour__frame { min-height: 420px; }
+}
+/* a phone: the tour is taller than the screen, so it takes its own height and the section grows with
+   it (system.css: at least one screen) instead of running over #roles. The five tabs stand on one row
+   that scrolls sideways, out to the screen's two edges (wrapped they took three rows and left the last
+   tab alone); the row's end fades, so the cut tab reads as more to come */
+@media (max-width: 639px) {
+  #modules .pf-tour { flex: 1 0 auto; }
+  #modules .pf-tour__frame { flex: 1 0 360px; min-height: 360px; }
+  #modules .tabs {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scroll-padding-inline: var(--gut);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  #modules .tabs::-webkit-scrollbar { display: none; }
+  #modules .tab { flex: none; }
+}
+
+/* every module screen: a window of the platform (the bar every window has, then its module's body),
+   filling its wrapper to past the frame's foot; its own width lays it out (container pf-win) */
+.pf-win { container: pf-win / inline-size; display: flex; flex-direction: column; overflow: hidden; }
+.pf-win > .pf-bar { flex: none; }
+.pf-st--plain { color: var(--u-ink); }
+/* a narrow window (1024, a phone): the crumb keeps the module and the last part, then the dots go */
+@container pf-win (max-width: 459px) { .pf-win .pf-crumb__part:not(:first-of-type) { display: none; } }
+@container pf-win (max-width: 379px) {
+  .pf-win > .pf-bar :is(.ui-dots, .ui-btn) { display: none; }
+  .pf-win > .pf-bar { gap: 10px; padding-left: 12px; }
+}
+
+/* 1. coursework (doc): the files, then the page on a grey desk with its note in the margin */
+.pf-doc__files { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--u-line); }
+.pf-doc__file { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; font-size: 13px; line-height: 16px; color: var(--u-muted); white-space: nowrap; }
+.pf-doc__file .ui-icon { width: 14px; height: 14px; }
+.pf-doc__file.is-on { background: var(--u-fill-2); color: var(--u-ink); font-weight: 500; }
+.pf-doc__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 176px; column-gap: 16px; padding: 24px 24px 0; background: var(--u-fill); }
+.pf-doc .pf-doc__page { padding: 24px 24px 32px; }
+.pf-doc .pf-mark { background: var(--u-fill-3); box-shadow: inset 0 -1.5px 0 var(--u-ink); }
+.pf-doc .pf-doc__note { position: relative; inset: auto; align-self: start; width: auto; margin-top: 136px; }
+.pf-doc .ui-doc__dot { background: var(--u-ink); }
+@container pf-win (max-width: 519px) {
+  .pf-doc__body { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 0; }
+  .pf-doc .pf-doc__note { display: none; }
+}
+
+/* 2. lab booking (calendar): the month, then the day's three sessions under it */
+.pf-cal__body { flex: 1; display: flex; flex-direction: column; }
+.pf-cal .pf-cal__month { min-width: 0; max-width: none; border-bottom: 1px solid var(--u-line); }
+.pf-cal .ui-cal__head { padding-left: 16px; }
+.pf-cal .ui-cal__dow, .pf-cal .ui-cal__days { padding-inline: 10px; }
+.pf-cal .ui-cal__days { row-gap: 2px; padding-bottom: 10px; }
+.pf-cal .ui-cal__d { height: 38px; }
+.pf-cal .ui-cal__d b { width: 32px; height: 32px; font-variant-numeric: tabular-nums; }
+.pf-cal .ui-cal__d.pf-booked b::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--u-muted); }
+.pf-cal .ui-cal__d.pf-today b { background: var(--u-ink); color: var(--u-bg); font-weight: 600; }
+.pf-cal .ui-cal__d.pf-today b::after { background: var(--u-bg); }
+.pf-cal__day { padding: 18px 16px 0; }
+.pf-book__row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: 52px; font-size: 13px; line-height: 16px; box-shadow: inset 0 -1px 0 var(--u-line); }
+.pf-book__row time { font-size: 12px; color: var(--u-muted); }
+.pf-book__row.is-now time { color: var(--u-ink); }
+.pf-cal__foot { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; line-height: 16px; color: var(--u-muted); }
+.pf-cal__key { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--u-muted); }
+.pf-cal__key--today { width: 10px; height: 10px; margin-left: 10px; background: var(--u-ink); }
+
+/* 3. one station's hardware (window, compact rows): the room's stations at the left, the open one's parts */
+.ui-win.pf-hwwin { container: ui-win pf-win / inline-size; }
+.pf-hwwin .ui-win__body { flex: 1; min-height: 0; }
+@container ui-win (min-width: 420px) { .pf-hwwin .ui-win__body { grid-template-columns: 136px minmax(0, 1fr); } }
+.pf-hwwin .ui-win__label { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--u-ink); font-weight: 500; }
+.pf-hwwin .pf-live { margin-left: 0; }
+.pf-hwwin .ui-win__nav { gap: 4px; }
+.pf-hwwin .ui-win__nav .mono { font-size: 12px; }
+.pf-hwwin .ui-win__nav .pf-hwwin__g { display: inline-flex; color: var(--u-ink); }
+.pf-hwwin .ui-win__nav .pf-hwwin__g:is(.is-idle, .is-offline) { color: var(--u-muted); }
+.pf-hwwin__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 14px 16px; border-bottom: 1px solid var(--u-line); }
+.pf-hwwin .ui-win__row { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.pf-hwwin .ui-win__row.is-sel { box-shadow: inset 2px 0 0 var(--u-ink); }
+.pf-hwwin .ui-win__row > :is(.pf-st, .pf-hw__st) { grid-column: 3; grid-row: 1 / 3; align-self: center; justify-self: end; }
+.pf-part { grid-row: 1 / 3; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--u-fill-2); color: var(--u-text-2); }
+.pf-part .ui-icon { width: 14px; height: 14px; }
+.pf-st--idle .pf-glyph { color: var(--u-muted); }
+
+/* 4. an assessment (checklist): the rubric beside what the group handed in */
+.pf-assess__body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.pf-assess .pf-assess__checks { width: auto; }
+.pf-assess .ui-checks__bar i { background: var(--u-ink); }
+.pf-assess .ui-check.pf-check-now .ui-check__box { box-shadow: inset 0 0 0 1.5px var(--u-ink); }
+.pf-assess .ui-check.pf-check-now .ui-check__label { font-weight: 500; }
+.pf-assess__side { padding: 18px 16px 0; border-top: 1px solid var(--u-line); }
+.pf-assess__kind { color: var(--u-muted); }
+.pf-assess .ui-check { height: 44px; }
+.pf-assess__note { display: grid; gap: 8px; margin: 8px 16px 0; padding: 16px 0 0; border-top: 1px solid var(--u-line); font-size: 13px; line-height: 16px; }
+.pf-assess__note b { font-weight: 500; }
+.pf-assess__field { min-height: 92px; padding: 10px 12px; border-radius: var(--u-r2); background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-line-2); line-height: 20px; color: var(--u-text-2); }
+.pf-assess__files .pf-cc__file .ui-icon { width: 14px; height: 14px; color: var(--u-muted); }
+.pf-assess__who { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; line-height: 16px; }
+.pf-assess__who .ui-avatar { width: 28px; height: 28px; }
+@container pf-win (min-width: 520px) {
+  .pf-assess__body { grid-template-columns: minmax(0, 1fr) 212px; align-content: stretch; }
+  .pf-assess__side { border-top: 0; border-left: 1px solid var(--u-line); }
+}
+
+/* 5. a department report (stat): the term's sessions, then the three lines a dean reads */
+.pf-report .pf-report__stat { width: auto; }
+.pf-report .pf-report__num { font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; }
+.pf-report .ui-stat__svg { height: 176px; }
+.pf-report__rows { padding: 4px 16px 0; border-top: 1px solid var(--u-line); }
+.pf-report__rows li { height: 44px; }
+
+/* ---------------------------------------------------------------- roles: four open cards */
+/* one screen at 1440x900: the h2 on one line, two lines a card, so the panels take what is left
+   (about 180px, the grid's two rows stretch to the section's foot) and each fragment shows its first
+   rows whole above the fade */
+#roles .section-head { max-width: none; }
+#roles .card--row > p { max-width: 60ch; }
+#roles .panel { --p-h: 168px; }
+#roles .stage { --fade-h: 48px; }
+/* the files sit as tiles a little shorter than the kit's, so their names stand clear of the fade */
+#roles .pf-files .ui-file { height: 116px; padding-top: 18px; }
+#roles .pf-files .ui-file__icon { margin-bottom: 10px; }
+/* a notification's mark: the state's glyph, the same as in every window */
+#roles .pf-note__ico .pf-glyph { width: 12px; height: 12px; color: var(--u-ink); }
+#roles .pf-note__ico .pf-glyph__cut, #roles .pf-note__ico .pf-glyph__dot { stroke: var(--u-fill-2); }
+#roles .pf-note__ico .pf-glyph__dot { fill: var(--u-fill-2); }
+/* the accent marks only what is live now: a fragment's own accent touches (a selected result, a switch
+   that flips, a tile being read on hover) take the ink here; a PDF keeps its file type's red, the other
+   file types are drawn in the ink */
+#roles .ui-search__row.is-sel { box-shadow: inset 2px 0 0 var(--u-ink); }
+#roles .ui-tg.is-active { background: var(--u-fill); }
+#roles .ui-tg.is-active .ui-switch.is-on { background: var(--u-ink); }
+#roles .ui-file__bar i { background: var(--u-ink); }
+#roles .ui-file.is-reading { border-color: var(--u-line-2); box-shadow: 0 0 0 3px var(--u-fill-2), var(--u-shadow-sm); }
+#roles .pf-files .ui-file__icon .ui-file__glyph:not(.pf-file__glyph--pdf) { stroke: var(--u-ink); }
+/* under 1280 two lines become three: the cards take their own height and the section grows past its
+   screen (system.css lets it from 640 to 1279, and on a phone) rather than run over the statement */
+@media (max-width: 1279px) { #roles .pf-roles { flex: 1 0 auto; } }
+@media (max-width: 639px) { #roles { --hm: 2; } #roles .panel { --p-h: 188px; } }
+/* a tablet: the panels are about 300px tall there, and the four file tiles in one row showed two of
+   them over 150px of empty stage. Two rows of two fill the panel instead */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #roles .stage > .at-corner.wide { width: auto; right: var(--ax, 32px); }
+  #roles .pf-files { min-width: 0; }
+  #roles .pf-files .ui-files__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- with: the two tiles */
+/* an upright tablet (820x1180, 768x1024): two 16:9 pictures side by side are under 200px tall and leave
+   half the screen empty; both stand upright at 4:5 there (one ratio, so the pair still lines up), as the
+   hardware page's wide tiles do */
+@media (min-width: 640px) and (max-width: 1023px) and (orientation: portrait) {
+  #with .tile { --tile-ratio: 4 / 5; }
+}
+
+/* ---------------------------------------------------------------- review pass */
+/* hero, from 1024: the kit's tablet arrangement kept on a desktop. The h1, its line and the button
+   stand together on the left four columns and the collage takes the right seven, so the picture is
+   the larger half of the screen and the action sits under the words it belongs to. */
+@media (min-width: 1024px) {
+  .pf-hero.hero--triptych .hero__grid { grid-template-rows: 1fr auto auto 1fr; }
+  .pf-hero.hero--triptych .hero__grid > :first-child { grid-column: 1 / span 4; grid-row: 2; align-self: auto; }
+  .pf-hero.hero--triptych .ly-collage { grid-column: 6 / span 7; grid-row: 1 / span 4; }
+  .pf-hero.hero--triptych .hero__cta { grid-column: 1 / span 4; grid-row: 3; justify-content: flex-start; margin-top: var(--s-6); }
+  .pf-hero.hero--triptych .hero__cta .btn { height: 56px; font-size: var(--t-body); }
+  .pf-hero.hero--triptych h1 { font-size: calc(var(--ly-scale) * clamp(44px, 4.3vw, 64px)); }
+  .pf-hero.hero--triptych .hero__lead { font-size: var(--t-lead); max-width: 32ch; margin-top: var(--s-5); }
+}
+/* modules, from 1024: the h2, then the five tabs on one row across the page in the order of the lab
+   day, then the open tab's two sentences beside a wide frame (eight columns), a landscape window. The
+   words' column is taken apart (display: contents) so its three parts sit on the section's own grid. */
+@media (min-width: 1024px) {
+  #modules .pf-tour { grid-template-rows: auto auto minmax(0, 1fr); row-gap: var(--s-6); }
+  #modules .pf-tour__text { display: contents; }
+  #modules .pf-tour__text > .section-head { grid-column: 1 / span 9; grid-row: 1; }
+  #modules .pf-tour__text > .tabs { grid-column: 1 / -1; grid-row: 2; }
+  #modules .pf-tour__text > .pf-panels { grid-column: 1 / span 4; grid-row: 3; align-self: start; }
+  #modules .pf-tour__frame { grid-column: 5 / -1; grid-row: 3; }
+  #modules .pf-screen { --w: 720px; }
+}
+/* a phone: the two tiles stack, and the second picture stands a clear gap under the first tile's link */
+@media (max-width: 639px) { #with .tile--wide + .tile--wide { margin-top: var(--s-6); } }
+/* a phone: the h1's three set lines made the hero's words 120px tall; there it wraps by itself onto two */
+@media (max-width: 639px) { .pf-hero h1 > .pf-br { display: none; } }
+
+/* Leave room for the screen in each tab as the section follows the content. */
+#modules .pf-tour__frame { min-height: 460px; }
+#modules > .wrap > .fill, #roles > .wrap > .fill { flex: auto; }
+
+:root[data-ground="sage"] {
+  --ground-bg: #dfdfdc; --ground-surface: #efeeeb; --ground-ink: #252629;
+  --ground-muted: #585859; --ground-accent: #c91d2e;
+}
+
+/* A short screen leaves too little room for the coursework overlay. */
+@media (max-width: 359px), (max-width: 639px) and (max-height: 720px) {
+  .pf-hero .pf-collage .ly-piece.pf-cc { display: none; }
+  .pf-hero .pf-collage .ly-piece:has(> img) { inset: 0; width: 100%; height: 100%; }
+}

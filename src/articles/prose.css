@@ -1,0 +1,169 @@
+/* An article's body (.prose, src/pages/ArticlePage.tsx): the type of the running text and the blocks
+   Markdown and MDX make in it (.taste-skill/plan-articles.md, "Body type", "Code blocks", "Figures",
+   "Callout"). The figures' own drawing classes (.fg-*) are in src/articles/figures.css.
+
+   Every block keeps the body's 680px measure; a wide figure runs to 920. Vertical space is each block's
+   own margin, and neighbouring margins collapse into the larger, so a figure after a paragraph sits 40px
+   under it and a paragraph after a heading sits the heading's 16px under it. */
+.prose {
+  counter-reset: fig;
+  font-size: 18px; line-height: 1.7; color: var(--ink);
+  overflow-wrap: break-word;
+}
+.prose > * { max-width: 680px; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose ::selection { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+@media (max-width: 639px) { .prose { font-size: 17px; line-height: 1.65; } }
+
+/* ---------------------------------------------------------------- running text */
+.prose p { margin-block: var(--s-5); text-wrap: pretty; }
+.prose strong { font-weight: 600; }
+.prose em { font-style: italic; }
+
+/* a link in a sentence: ink, a 1px underline in --line-strong that turns accent on hover (its own class,
+   .plink, keeps the kit's drawn underline off it) */
+.prose .plink {
+  color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px; transition: text-decoration-color var(--dur) var(--ease);
+}
+.prose .plink:hover { text-decoration-color: var(--accent); }
+
+/* inline code: mono at 0.88em on a 7% ink tint */
+.prose :not(pre) > code {
+  font-family: var(--font-mono); font-size: 0.88em; padding: 1px 6px; border-radius: 6px;
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* ---------------------------------------------------------------- headings */
+.prose h2, .prose h3 { position: relative; scroll-margin-top: calc(var(--nav) + 24px); }
+.prose h2 { margin: var(--s-8) 0 var(--s-4); font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.025em; }
+.prose h3 { margin: 40px 0 var(--s-3); font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em; }
+.prose :is(h2, h3) + * { margin-top: 0; }
+@media (max-width: 639px) { .prose h2 { font-size: 26px; } }
+/* the "#" in the left margin, a link to the heading, shown on hover from 1024 up */
+.h-anchor { display: none; }
+@media (min-width: 1024px) {
+  .h-anchor {
+    display: block; position: absolute; right: 100%; top: 0; padding-right: var(--s-3);
+    font-weight: 400; color: var(--muted); opacity: 0; transition: opacity var(--dur) var(--ease);
+  }
+  .prose :is(h2, h3):hover > .h-anchor { opacity: 1; }
+  .h-anchor:hover { color: var(--ink); }
+}
+
+/* ---------------------------------------------------------------- lists */
+.prose :is(ul, ol) { margin-block: var(--s-5); padding-left: var(--s-5); }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li::marker { color: var(--muted); }
+.prose li + li { margin-top: var(--s-2); }
+.prose li > :is(ul, ol) { margin-block: var(--s-2) 0; }
+.prose li > p { margin-block: 0; }
+.prose li > p + :is(p, ul, ol) { margin-top: var(--s-2); }
+.prose ol > li::marker { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- quote, rule */
+.prose blockquote { margin-block: var(--s-6); padding-left: var(--s-5); border-left: 2px solid var(--ink); }
+.prose blockquote p { margin-block: var(--s-3); font-size: 20px; line-height: 1.5; }
+.prose blockquote > :first-child { margin-top: 0; }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose hr { height: 0; margin: var(--s-7) 0; border: 0; border-top: 1px solid var(--line); }
+
+/* ---------------------------------------------------------------- tables */
+/* the body's width, in a frame that scrolls sideways when the table is wider (a phone) */
+.prose .table-frame { margin-block: var(--s-6); overflow-x: auto; overscroll-behavior-x: contain; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.prose th {
+  padding: 0 var(--s-5) var(--s-3) 0; text-align: left; vertical-align: bottom; white-space: nowrap;
+  font-size: var(--t-label); font-weight: 500; line-height: 1.4; letter-spacing: 0.01em; color: var(--muted);
+  border-bottom: 1px solid var(--line-strong);
+}
+.prose td { padding: var(--s-3) var(--s-5) var(--s-3) 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.prose :is(th, td):last-child { padding-right: 0; }
+.prose td:first-child { font-weight: 500; }
+.prose td code { overflow-wrap: anywhere; }
+@media (max-width: 639px) { .prose td { min-width: 112px; } }
+
+/* ---------------------------------------------------------------- maths (KaTeX's MathML, set at build time) */
+.prose math { font-size: 1.05em; }
+/* Chrome centres a block-level math box in its line, so the formula is set inline (in display style)
+   inside its own block, which keeps it at the left edge and lets the block scroll */
+.prose .math-display { margin-block: var(--s-6); padding-left: var(--s-5); overflow-x: auto; overflow-y: hidden; white-space: nowrap; }
+.prose .math-display > math { display: inline math; math-style: normal; padding-block: 2px; }
+
+/* ---------------------------------------------------------------- code blocks */
+/* the ink ground, a 40px head row (the file name or the language, and the copy button), then the code,
+   which scrolls sideways inside itself and never wraps */
+.prose .code {
+  margin-block: var(--s-6); border-radius: var(--r-md); overflow: clip;
+  background: var(--p-inv-bg); color: #f1e9e9;
+}
+.code__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); height: 40px; padding: 0 6px 0 var(--s-5);
+  border-bottom: 1px solid color-mix(in oklab, var(--p-bg) 12%, transparent);
+}
+.code__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1 var(--font-mono); color: var(--p-inv-muted); }
+.code__copy { display: flex; align-items: center; gap: 6px; flex: none; }
+.code__copied { font: 400 12px/1 var(--font-mono); color: var(--p-inv-muted); opacity: 0; transition: opacity 150ms var(--ease); }
+.code__btn {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--p-inv-muted); cursor: pointer; transition: color 150ms var(--ease);
+}
+/* a 44px target on a touch screen */
+.code__btn::before { content: ""; position: absolute; inset: -8px; }
+.code__btn:hover { color: var(--p-inv-ink); }
+.code__btn:focus-visible { outline: 2px solid var(--p-inv-ink); outline-offset: -2px; border-radius: 6px; }
+.code__icon {
+  grid-area: 1 / 1; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity 150ms var(--ease);
+}
+.code__icon--done { opacity: 0; }
+.code__copy[data-copied] .code__copied { opacity: 1; }
+.code__copy[data-copied] .code__icon--copy { opacity: 0; }
+.code__copy[data-copied] .code__icon--done { opacity: 1; color: var(--p-inv-ink); }
+
+.code__pre {
+  margin: 0; padding-block: 20px; overflow-x: auto; overscroll-behavior-x: contain;
+  font: 400 14px/1.65 var(--font-mono); white-space: pre; tab-size: 4; font-variant-ligatures: none;
+  scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--p-bg) 20%, transparent) transparent;
+}
+.code__pre:focus-visible { outline: 2px solid var(--p-inv-ink); outline-offset: -2px; border-radius: 0 0 var(--r-md) var(--r-md); }
+/* one grid row a line: a marked line's band runs across the whole scrolled width, the 24px of
+   padding included; the newlines between the lines stay in the text (copying keeps them) */
+.code__pre > code { display: grid; font: inherit; }
+.code__pre .line { display: block; min-height: 1lh; padding-inline: var(--s-5); }
+.code__pre .line--mark { background: var(--p-inv-surface); box-shadow: inset 2px 0 0 var(--p-inv-accent); }
+
+/* ---------------------------------------------------------------- figures */
+/* a surface panel with the drawing, then "Fig. n" (a counter over the article) and the caption */
+.prose .fig { margin-block: 40px; counter-increment: fig; }
+.prose > .fig--wide { max-width: 920px; }
+.fig__panel { padding: var(--s-5); border-radius: var(--r-md); background: var(--surface); }
+.fig__caption { display: flex; align-items: baseline; gap: var(--s-2); margin-top: var(--s-3); }
+.fig__caption > .t-small { line-height: 1.5; text-wrap: pretty; }
+.fig__num::before { content: "Fig.\00a0" counter(fig); font: 400 12px/1.5 var(--font-mono); color: var(--ink); white-space: nowrap; }
+/* a phone: the panel scrolls sideways and the drawing keeps a readable width */
+@media (max-width: 639px) {
+  .fig__panel { padding: var(--s-4); overflow-x: auto; overscroll-behavior-x: contain; }
+  .fig__panel > svg { min-width: 560px; }
+  .fig--wide .fig__panel > svg { min-width: 720px; }
+}
+
+/* ---------------------------------------------------------------- callout */
+/* a surface panel with a 2px accent bar down its left edge, inside the radius */
+.prose .callout {
+  position: relative; margin-block: var(--s-6); padding: 20px var(--s-5); overflow: clip;
+  border-radius: var(--r-md); background: var(--surface);
+}
+.prose .callout::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); }
+.prose .callout__title { margin: 0; font-weight: 600; color: var(--ink); }
+.callout__title + .callout__body { margin-top: var(--s-2); }
+.callout__body { font-size: 16px; line-height: 1.6; }
+.prose .callout__body > * { margin-block: var(--s-3); }
+.prose .callout__body > :first-child { margin-top: 0; }
+.prose .callout__body > :last-child { margin-bottom: 0; }
+
+/* a photograph written in Markdown */
+.prose img { border-radius: var(--r-md); }

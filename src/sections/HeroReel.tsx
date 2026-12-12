@@ -1,9 +1,10 @@
+import { TAGS as SUBJECTS } from '@/articles/meta'
 import { useEffect, useRef } from 'react'
 
 // The hero's film: seven clips of 2.8 s, one per subject area and in the brief's order, cut into one
 // loop (public/media/hero-reel.mp4, and a square cut for tablets and phones). The clips are stock
 // stand-ins (CREDITS.md lists each one), so the caption names the subject on screen, never a product.
-// To swap in Prokits' own footage: replace the two .mp4 files and the two .jpg posters, and keep
+// To swap in Prokits' own footage: replace the original MP4s and posters, rebuild responsive media, and keep
 // SEGMENT and SUBJECTS in step with the new cut (scripts/build-reel.py cuts both files and posters).
 //
 // The poster is a real <picture> under the video, so the hero stands without script and under reduced
@@ -12,15 +13,6 @@ import { useEffect, useRef } from 'react'
 // The rail is one bar cut into seven by a mask (page.css), with one fill that runs to the playhead.
 const SEGMENT = 2.8
 const GAP = 6
-const SUBJECTS = [
-  'Robotics and automation',
-  'Artificial intelligence and machine learning',
-  'Computer vision',
-  'Embedded systems and IoT',
-  'Autonomous systems',
-  'Industrial automation',
-  'Physical AI',
-]
 
 const PAUSE = 'M4 2.5h3v11H4zM9 2.5h3v11H9z'
 const PLAY = 'M4.5 2.5l9 5.5-9 5.5z'
@@ -39,7 +31,7 @@ export function HeroReel() {
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let wanted = !still // what the visitor asked for: playing, until they press pause
-    let onScreen = true
+    let onScreen = false
     let shown = -1
     let frame = 0
     let width = rail.clientWidth // the rail: seven bars with a 6px gap between them (page.css)
@@ -69,17 +61,22 @@ export function HeroReel() {
       cancelAnimationFrame(frame)
       if (!paused) frame = requestAnimationFrame(loop)
     }
+    const base = window.matchMedia('(max-width: 1023px)').matches ? '/media/hero-reel-square' : '/media/hero-reel'
+    const av1 = video.canPlayType('video/mp4; codecs="av01.0.08M.08"')
     const apply = () => {
       if (wanted && onScreen) {
         if (!video.currentSrc && !video.src) {
-          video.src = window.matchMedia('(max-width: 1023px)').matches
-            ? 'media/hero-reel-square.mp4'
-            : 'media/hero-reel.mp4'
+          video.src = av1 ? `${base}-av1.mp4` : `${base}.mp4`
         }
         video.play().catch(() => {}) // a browser that refuses autoplay leaves the poster and the play button
       } else {
         video.pause()
       }
+    }
+    const fallback = () => {
+      if (!video.src.endsWith('-av1.mp4')) return
+      video.src = `${base}.mp4`
+      apply()
     }
     const toggle = () => {
       wanted = video.paused
@@ -88,6 +85,7 @@ export function HeroReel() {
 
     video.muted = true
     video.defaultMuted = true
+    video.addEventListener('error', fallback)
     video.addEventListener('play', sync)
     video.addEventListener('pause', sync)
     video.addEventListener('seeked', paint)
@@ -108,6 +106,7 @@ export function HeroReel() {
       seen.disconnect()
       sized.disconnect()
       cancelAnimationFrame(frame)
+      video.removeEventListener('error', fallback)
       video.removeEventListener('play', sync)
       video.removeEventListener('pause', sync)
       video.removeEventListener('seeked', paint)
@@ -118,8 +117,8 @@ export function HeroReel() {
   return (
     <div className="hero__window reel" ref={root}>
       <picture>
-        <source media="(max-width: 1023px)" srcSet="media/hero-reel-square.jpg" width={1080} height={1080} />
-        <img src="media/hero-reel.jpg" alt="" width={1920} height={800} fetchPriority="high" />
+        <source media="(max-width: 1023px)" srcSet="/media/hero-reel-square-640.webp 640w, /media/hero-reel-square.webp 1080w" sizes="100vw" width={1080} height={1080} />
+        <img src="/media/hero-reel.webp" alt="" width={1920} height={800} fetchPriority="high" />
       </picture>
       <video
         muted

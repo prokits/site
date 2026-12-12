@@ -16,19 +16,54 @@
 
 The number in each link is the clip's Pexels id, the name `scripts/build-reel.py` expects for the source file. The script holds the crops and the grade (saturation 0.6, contrast 1.05).
 
-## The photograph in the About section
+The `-av1.mp4` versions use the same footage. The posters are the first frame of each cut, served as WebP (`hero-reel.webp`, `hero-reel-square.webp` and its 640px copy).
 
-`public/media/about-lab.jpg` (960 by 1200) and `about-lab-480.jpg` are one stock photograph from Pexels: [Man in goggles sitting and working on computer hardware](https://www.pexels.com/photo/man-in-goggles-sitting-and-working-on-computer-hardware-9242262/) by [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov), from the same series as the film's first clip. It is cropped to 4:5 and given the film's grade:
+## The photographs on Home, Hardware, Academy and Platform
+
+All are stock photographs from Pexels, given the film's grade (saturation 0.6, contrast 1.05) and saved in `public/media/` as WebP, with smaller copies named by width (`scripts/optimise-media.sh` writes them). The number at the end of each link is the photograph's Pexels id. Home reuses the four hardware photos, `ac-projects` and `ac-bootcamps`. The hardware menu uses the same four equipment shots. The share card (`public/share.jpg`) uses the `hw-hero` photograph with the Prokits wordmark and headline.
+
+| File | Where | Photograph | Author | Changes |
+| --- | --- | --- | --- | --- |
+| `hw-hero.webp` | Hardware, hero | [A robotic device](https://www.pexels.com/photo/a-robotic-device-8439004/) | [Pavel Danilyuk](https://www.pexels.com/@pavel-danilyuk) | mirrored, right edge cropped, darkened (gamma 0.5) |
+| `hw-arms.webp`, `tile-hardware.webp` | Hardware, product lines; the Hardware tile on the other pages | [Robot on a black background](https://www.pexels.com/photo/robot-on-a-black-background-8438865/) | [Pavel Danilyuk](https://www.pexels.com/@pavel-danilyuk) | the maker's wordmark on the arm retouched out; cropped to 4:3 and 16:9 |
+| `hw-kits.webp` | Hardware, product lines | [Close up of woman using a tool](https://www.pexels.com/photo/close-up-of-woman-using-a-tool-7859760/) | [aedrian](https://www.pexels.com/@aedrian) | cropped to 4:3 |
+| `hw-edge.webp` | Hardware, product lines | [Microcontroller and tools on dark surface](https://www.pexels.com/photo/microcontroller-and-tools-on-dark-surface-35652456/) | [tanhatamannasyed](https://www.pexels.com/@tanhatamannasyed) | cropped to 4:3 |
+| `hw-lab.webp` | Hardware, product lines | [Electronics lab with oscilloscopes on desks](https://www.pexels.com/photo/electronics-lab-with-oscilloscopes-on-desks-34007243/) | [khezez](https://www.pexels.com/@khezez) | whole frame |
+| `hw-band.webp` | Hardware, the lab band | [Mechanical engineer soldering in workshop](https://www.pexels.com/photo/mechanical-engineer-soldering-in-workshop-3912983/) | [ThisIsEngineering](https://www.pexels.com/@thisisengineering) | whole frame |
+| `ac-hero.webp` | Academy, hero | [A group of people assembling a robot](https://www.pexels.com/photo/a-group-of-people-assembling-a-robot-9242833/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
+| `ac-workshops.webp` | Academy, programmes | [Man and woman testing a motherboard](https://www.pexels.com/photo/man-and-woman-testing-a-motherboard-9242807/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
+| `ac-faculty.webp` | Academy, programmes | [Business meeting presentation in modern office](https://www.pexels.com/photo/business-meeting-presentation-in-modern-office-34221175/) | [Luis Sevilla](https://www.pexels.com/@luis-sevilla-252657) | the website on the wall screen and the screen maker's name blurred, the laptop makers' marks retouched out |
+| `ac-bootcamps.webp` | Academy, programmes | [Engineers in workshop](https://www.pexels.com/photo/engineers-in-workshop-3862627/) | [ThisIsEngineering](https://www.pexels.com/@thisisengineering) | the words and the two logos on one shirt and lanyard blurred |
+| `ac-semester.webp` | Academy, programmes | [Students during lecture](https://www.pexels.com/photo/students-during-lecture-8199151/) | [Yan Krukov](https://www.pexels.com/@yankrukov) | whole frame |
+| `ac-projects.webp` | Academy, programmes | [Woman in black shirt wearing protective goggles holding black and green screw driver](https://www.pexels.com/photo/woman-in-black-shirt-wearing-protective-goggles-holding-black-and-green-screw-driver-9242845/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
+| `tile-academy.webp` | The Academy tile on the other pages | [Workers with a machine](https://www.pexels.com/photo/workers-with-a-machine-9242822/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | cropped to 16:9 |
+| `pf-monitoring.webp` | Platform, hero collage | [Scientists testing a device](https://www.pexels.com/photo/scientists-testing-a-device-8438992/) | [Pavel Danilyuk](https://www.pexels.com/@pavel-danilyuk) | whole frame |
+| `pf-lab.webp` | Platform, hero collage | [Diverse group learning programming in computer lab](https://www.pexels.com/photo/diverse-group-learning-programming-in-computer-lab-30879378/) | [Kenneth Chiamaka Ejiofor](https://www.pexels.com/@kenneth-chiamaka-ejiofor-2149965804) | whole frame |
+| `pf-dashboards.webp` | Platform, hero collage | [Woman holding folder](https://www.pexels.com/photo/woman-holding-folder-8559933/) | [Timur Weber](https://www.pexels.com/@timur-weber) | whole frame |
+| `pf-assessment.webp` | Platform, hero collage | [A person holding a motherboard](https://www.pexels.com/photo/a-person-holding-a-motherboard-9242893/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
+| `pf-learning.webp` | Platform, hero collage | [Educator working on laptop in classroom environment](https://www.pexels.com/photo/educator-working-on-laptop-in-classroom-environment-39190907/) | [silverkblack](https://www.pexels.com/@silverkblack) | whole frame |
+
+Authors are named as their Pexels profile address gives them. Check each name on its page before printing it anywhere else.
+
+## The article covers
+
+All three are stock photographs from Pexels, each saved in `public/media/articles/` as a 1920 by 960 JPEG. The JPEG is the share image link previews read; the pages load the WebP copies beside it, at 1920, 960 and 640 wide, which `scripts/optimise-media.sh` writes. Each is cropped to 2:1 with its subject near the centre, since the index cuts its 3:2 and 16:10 frames from the centre of these files, and given the film's grade (saturation 0.6, contrast 1.05):
 
 ```sh
-ffmpeg -i pexels-photo-9242262.jpeg -vf "crop=1600:2000:0:260,scale=960:-2:flags=lanczos,eq=saturation=0.6:contrast=1.05" -frames:v 1 -q:v 3 about-lab.jpg
+ffmpeg -i <source> -vf "crop=<w>:<h>:<x>:<y>,scale=1920:960:flags=lanczos,eq=saturation=0.6:contrast=1.05" -frames:v 1 -q:v 3 <slug>-cover.jpg
 ```
 
-The source is the 1600 pixel wide download. Use `scale=480:-2` for the small file.
+Then run `sh scripts/optimise-media.sh` for the WebP copies. The crop in each row is in pixels of the original download. The number at the end of each link is the photograph's Pexels id.
+
+| File | Article | Photograph | Author | Changes |
+| --- | --- | --- | --- | --- |
+| `uart-vs-spi-cover.jpg` | UART vs SPI: choosing a serial bus for a robot | [Close-up photo of person working on a motherboard](https://www.pexels.com/photo/close-up-photo-of-person-working-on-a-motherboard-9242891/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | cropped to 2:1, `crop=3400:1700:300:300` of the 4000 by 2667 original |
+| `quadrature-encoders-cover.jpg` | How a quadrature encoder tells a motor's direction | [Close-up photo of an industrial machine](https://www.pexels.com/photo/close-up-photo-of-an-industrial-machine-9242912/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | cropped to 2:1, `crop=2666:1333:1334:1000` of the 4000 by 2667 original |
+| `pid-position-loop-cover.jpg` | Tuning a PID position loop, one term at a time | [Close-up shot of a robotic device](https://www.pexels.com/photo/close-up-shot-of-a-robotic-device-8439084/) | [Pavel Danilyuk](https://www.pexels.com/@pavel-danilyuk) | cropped to 2:1, `crop=5192:2596:0:0` of the 5192 by 3466 original |
 
 ## The licence
 
-The clips and the photograph are used under the [Pexels licence](https://www.pexels.com/license/), read on 12 December 2026. In short:
+The clips and the photographs are used under the [Pexels licence](https://www.pexels.com/license/), read on 12 December 2026. In short:
 
 - Free to use, on websites and for commercial work.
 - Attribution is not required. This file gives it anyway.
@@ -36,8 +71,13 @@ The clips and the photograph are used under the [Pexels licence](https://www.pex
 
 What the licence does not allow, and what that means for this page:
 
-- **No implied endorsement.** The people and the brands in a clip must not appear to endorse the product. Clip 1 shows two people whose faces can be recognised. Clips 3 and 5 show a delivery rover made by another company, and clip 5 shows a campus sign. The photograph shows two people whose faces can be recognised. The page captions each clip with a subject area and nothing else, and the photograph has no caption. Do not add copy that calls these people Prokits students, or these machines Prokits products.
+- **No implied endorsement.** The people and the brands in a clip must not appear to endorse the product. Clip 1 shows two people whose faces can be recognised. Clips 3 and 5 show a delivery rover made by another company, and clip 5 shows a campus sign. The page captions each clip with a subject area and nothing else. Do not add copy that calls these people Prokits students, or these machines Prokits products.
+- The same holds for the three inner pages. Most of their photographs show people whose faces can be recognised, and machines, instruments and boards made by other companies. No caption, alt text or line of copy may call these people Prokits students, faculty or staff, or these machines Prokits products. They stand in for photographs of the client's own labs and should be replaced by them.
 - Identifiable people must not be shown in a bad light or in a way that is offensive.
 - The files must not be sold or redistributed on their own, or used as part of a trademark.
 
 Check the licence page again before launch. Pexels can change its terms, and an author can withdraw a clip or a photograph.
+
+## Typefaces
+
+The site serves the Latin variable fonts locally. [Mona Sans](https://www.npmjs.com/package/@fontsource-variable/mona-sans) and [Geist Mono](https://www.npmjs.com/package/@fontsource-variable/geist-mono) come from Fontsource 5.3.1. The SIL Open Font License files are in `public/fonts/`.

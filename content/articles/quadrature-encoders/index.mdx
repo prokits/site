@@ -1,0 +1,249 @@
+---
+title: "How a quadrature encoder tells a motor's direction"
+description: "Decode two signals with a 16-entry table in C, then work out when the pulses arrive too fast for a Raspberry Pi Pico to count in software."
+date: 2026-12-12
+author: Tushar Gaurav
+tag: Robotics and automation
+cover: /media/articles/quadrature-encoders-cover.jpg
+coverAlt: "A yellow 3D-printed pulley bolted to the shaft of a small electric motor, with a drive belt and the motor's red and black wires."
+---
+
+import { CountingModes, PullUpEdge, QuadratureAB, SpeedQuantisation, StateCycle } from './figures.tsx'
+
+Turn a motor shaft by hand and watch the two square waves from its encoder. Reverse the shaft and the wave that used to lead now follows. That change tells you which way the shaft is turning. Counting the edges gives you the angle, and timing them gives you the speed.
+
+The examples use a [Pololu 37D 100:1](https://www.pololu.com/product/4755) 12 V gearmotor with a Hall-effect encoder on the motor shaft. A Raspberry Pi Pico reads both channels using the Pico C SDK.
+
+## Two channels, 90° apart
+
+Inside the encoder a disc on the shaft passes two sensors, placed so that the square wave from one is a quarter of a cycle behind the other. A quarter of a cycle is 90 electrical degrees, and two signals in that relationship are in quadrature. The channels are called A and B.
+
+Look at B at the moment A rises. If B is still low, A leads. Call that direction forward. If B is already high, B leads and the shaft is turning in reverse.
+
+<Figure caption="Channels A and B for both directions. The level of B at each rising edge of A gives the direction of rotation.">
+  <QuadratureAB />
+</Figure>
+
+## Four states in a ring
+
+Read A and B as a two-bit number, AB. As the shaft turns forward, AB goes from 00 to 10 to 11 to 01 and back to 00. Reverse the shaft and the sequence runs backwards.
+
+Only one bit changes at each step, which makes the sequence a two-bit Gray code. The two signals never change at the same instant, so a read taken during an edge returns either the old state or the new one, and both are legal.
+
+If the state stays the same, leave the count alone. If it moves to a neighbour, add or subtract one. A jump across the ring means the decoder missed a state. It can log the error, but there’s no way to tell which way the shaft went.
+
+<Figure caption="Each row in the table starts at one of the four states. Read across to the new state to find the change in count.">
+  <StateCycle />
+</Figure>
+
+## Counting 1x, 2x and 4x
+
+One cycle of A and B contains four edges. A 1x decoder counts one edge of one channel per cycle, a 2x decoder counts both edges of one channel, and a 4x decoder counts every edge of both.
+
+<Figure caption="The edges each mode counts over three cycles.">
+  <CountingModes />
+</Figure>
+
+A typical 1x decoder reads B on each rising edge of A and adds or subtracts one. Now suppose the shaft stops on an A edge and vibrates. A rises and falls repeatedly while B stays low. Every rise adds a count and every fall goes uncounted, so the position climbs while the shaft goes nowhere. On a simulated shaft rocking across one A edge 500 times, the 1x counter finishes 500 counts out and the table decoder below ends where it started.
+
+I use 4x here because it checks every edge against the one before and needs no extra hardware.
+
+## PPR, CPR and the gearbox
+
+Resolution is quoted in two ways, and the abbreviations are not used consistently. PPR, pulses per revolution, normally means cycles of one channel. CPR, counts per revolution, normally means edges after 4x decoding, four times as many. Find the sentence in the datasheet that says what is being counted.
+
+Omron rates its [E6B2-C industrial encoders](https://www.ia.omron.com/products/family/487/) in pulses per rotation, from 10 to 2,000. The [AS5047P magnetic sensor](https://www.infineon.com/assets/row/public/documents/30/49/infineon-as5047p-datasheet-en.pdf) gives both figures for its incremental output, 4,000 steps or 1,000 pulses per revolution by default. Pololu calls its encoder 64 CPR and states the conditions, which are 64 counts per revolution of the motor shaft when counting both edges of both channels and 16 for a single edge of one channel.
+
+On this gearmotor the encoder sits ahead of the gearbox, so the gearbox multiplies the resolution at the output. Pololu labels the motor 100:1. Its exact ratio is
+
+$$
+\frac{25 \times 30 \times 28 \times 28 \times 30}{10 \times 10 \times 12 \times 12 \times 12} = \frac{1225}{12} \approx 102.083
+$$
+
+so one revolution of the output shaft is
+
+$$
+64 \times \frac{1225}{12} = 6533.3 \text{ counts}
+$$
+
+That is 18.15 counts per degree, or 0.055° per count.
+
+The nominal ratio would give 6,400 counts per revolution, and a move of one revolution commanded as 6,400 counts stops 7.3° short. Keep the ratio as a fraction in the code. The encoder also sits on the motor side of the gears and knows nothing about backlash between the motor and the output.
+
+## Decoding with a table
+
+The decoder keeps the previous state, reads the new one on every edge, and looks the pair up. The index is the old state in the top two bits and the new state in the bottom two. Of the 16 entries, four mean no change, four forward, four reverse and four invalid.
+
+```c title="encoder.c"
+#include "pico/stdlib.h"
+#include "hardware/sync.h"
+
+#define ENC_A_PIN 10
+#define ENC_B_PIN 11
+#define BOTH_EDGES (GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL)
+
+#define INVALID 2
+
+// Index: (previous state << 2) | new state, where state = (A << 1) | B.
+// Forward (A leads B) runs 00 -> 10 -> 11 -> 01 -> 00.
+static const int8_t STEP[16] = {
+    //  to 00       01       10       11
+             0,      -1,      +1, INVALID,   // from 00
+            +1,       0, INVALID,      -1,   // from 01
+            -1, INVALID,       0,      +1,   // from 10
+       INVALID,      +1,      -1,       0,   // from 11
+};
+
+static volatile int32_t  enc_count;      // 4 counts per encoder cycle
+static volatile uint32_t enc_errors;     // transitions that skip a state
+static volatile uint64_t enc_edge_us;    // time of the latest count
+static uint8_t enc_state;
+
+// Both channels from one read of the port.
+static uint8_t read_state(void) {
+    uint32_t pins = gpio_get_all();
+    uint32_t a = (pins >> ENC_A_PIN) & 1u;
+    uint32_t b = (pins >> ENC_B_PIN) & 1u;
+    return (uint8_t)((a << 1) | b);
+}
+
+static void encoder_isr(uint gpio, uint32_t events) {
+    (void)gpio;
+    (void)events;
+    uint8_t state = read_state();
+    int8_t step = STEP[(enc_state << 2) | state];
+    enc_state = state;
+    if (step == INVALID) {
+        enc_errors++;
+    } else if (step != 0) {
+        enc_count += step;
+        enc_edge_us = time_us_64();
+    }
+}
+
+void encoder_init(void) {
+    gpio_init(ENC_A_PIN);                // an input after gpio_init
+    gpio_init(ENC_B_PIN);
+    gpio_pull_up(ENC_A_PIN);
+    gpio_pull_up(ENC_B_PIN);
+    enc_state = read_state();
+    gpio_set_irq_enabled_with_callback(ENC_A_PIN, BOTH_EDGES, true,
+                                       &encoder_isr);
+    gpio_set_irq_enabled(ENC_B_PIN, BOTH_EDGES, true);
+}
+
+int32_t encoder_count(void) {
+    return enc_count;                    // one 32-bit load, atomic here
+}
+
+uint32_t encoder_errors(void) {
+    return enc_errors;
+}
+```
+
+The handler reads both pins with one call to `gpio_get_all()`, which takes A and B at the same instant. It decodes from the pin levels and ignores the arguments that say which pin fired, which is why chatter on one channel cancels out. The Pico SDK has one GPIO interrupt callback per core, so `encoder_init()` registers the handler with the first pin and only enables the interrupt on the second.
+
+In a PC simulation with stand-ins for the SDK calls, 1,000 forward steps took the count to +1,000. Another 1,500 steps in reverse brought it to −500 with no errors. Skipping a state raised `enc_errors` by one and left the count two steps out. Print `enc_errors` while you test. If it rises, check whether the handler can keep up with the edges. Home the joint again before you rely on the position.
+
+<Callout title="Check the sign before closing a loop">
+
+Turn the shaft by hand in the direction a positive motor command drives it and check that the count goes up. If it goes down, swap the A and B pins. A position loop with the feedback sign reversed drives away from its setpoint at full power.
+
+</Callout>
+
+## When interrupts fall behind
+
+Each count costs one interrupt, so the edge rate sets the load on the processor. The Pololu motor turns at 10,000 rpm with no load, before the gearbox:
+
+$$
+\frac{10\,000}{60} \times 64 = 10\,667 \text{ counts per second}
+$$
+
+That is one edge every 94 µs, about 11,700 clock cycles of a 125 MHz RP2040, which leaves plenty of room.
+
+An industrial optical encoder is a different load. A 1,000 pulse E6B2-C at its mechanical limit of 6,000 r/min produces 100 kHz on each channel, the highest frequency [its datasheet](https://www.ia.omron.com/data_pdf/cat/e6b2-c_ds_e_6_3_csm491.pdf?id=487) allows. At 4x that is 400,000 counts per second and 2.5 µs between edges. The datasheet lets the phase difference between A and B be anywhere from 45° to 135°, so two edges can arrive 1.25 µs apart. That is 156 clock cycles in which to enter the interrupt, run the SDK's dispatch code and the handler, and return. It is too little to rely on, and every missed edge is a position error.
+
+Hardware that decodes without the processor fixes this. The RP2040's PIO block can run the same state machine. The [quadrature encoder example](https://github.com/raspberrypi/pico-examples/tree/master/pio/quadrature_encoder) in pico-examples takes A and B on two adjacent pins, as GP10 and GP11 above already are. Its source gives the limit as the system clock divided by 10, which is 12.5 million steps per second at 125 MHz. On any microcontroller a counter chip does the job. The [LS7366R](https://lsicsi.com/wp-content/uploads/2021/06/LS7366R.pdf) holds a 32-bit count, decodes at 1x, 2x or 4x, and is read over SPI, the bus covered in [UART vs SPI](/articles/uart-vs-spi/).
+
+## Speed from counts
+
+The direct way to measure speed is to count edges over a fixed window. Its resolution is one count per window. With a 1 kHz control loop and this gearmotor, one count per millisecond is
+
+$$
+\frac{1000 \times 60}{6533.3} = 9.18 \text{ rpm}
+$$
+
+at the output shaft. The shaft's no-load speed is 100 rpm. Eleven steps cover the motor's whole speed range, and at low speed the reading flips between 0 and 9.18 rpm.
+
+<Figure caption="An output shaft slowing from 20 to 2 rpm, measured two ways from the same simulated edges. Counting edges in 1 ms windows can only report multiples of 9.18 rpm. Dividing the counts by the time between their edges follows the true speed.">
+  <SpeedQuantisation />
+</Figure>
+
+A longer window buys resolution with delay. Ten milliseconds gives 0.92 rpm steps and a reading that is on average 5 ms old.
+
+The better estimate divides by the time the counts took. The interrupt handler already stamps each count with `time_us_64()`. The speed is the number of new counts divided by the time between the edges that bound them. Resolution now comes from the 1 µs timer. At 20 rpm the edges are 459 µs apart, and a microsecond of error is 0.2% of that.
+
+```c title="encoder.c"
+// Counts per second. Call it at a fixed rate, such as the control loop's.
+float encoder_speed(void) {
+    static int32_t  last_count;
+    static uint64_t last_edge_us;
+    static float    speed;
+
+    uint32_t irq = save_and_disable_interrupts();
+    int32_t  count   = enc_count;        // read the pair together
+    uint64_t edge_us = enc_edge_us;
+    restore_interrupts(irq);
+
+    if (count != last_count && edge_us != last_edge_us) {
+        // new counts over the time between the edges that bound them
+        float counts = (float)(count - last_count);
+        speed = 1e6f * counts / (float)(edge_us - last_edge_us);
+        last_count = count;
+        last_edge_us = edge_us;
+    } else {
+        // no new count: the shaft is no faster than one count
+        // in the time waited so far
+        float limit = 1e6f / (float)(time_us_64() - edge_us);
+        if (speed > limit) speed = limit;
+        if (speed < -limit) speed = -limit;
+    }
+    return speed;
+}
+```
+
+This function is the rest of `encoder.c`. Its second branch handles a shaft that is slowing or stopped. If no edge has arrived since the last call, the speed cannot be more than one count in the time waited so far, so the estimate is pulled down to that limit and decays towards zero.
+
+The figure comes from this function fed perfectly spaced edges, and real edges are not perfectly spaced. Pololu describes its channels as approximately 90° apart, and Omron allows 90° ± 45°. At low speed the function times the gap between an A edge and a B edge, and any phase error becomes ripple on the speed. If the ripple matters, time from one edge to the same edge a cycle later, four counts apart, which cancels phase and duty-cycle error at the cost of a longer interval.
+
+## The index pulse
+
+A and B give relative position, and the count starts at zero wherever the shaft was at power-up. Some encoders add a third channel, called Z or I, that pulses once per revolution at a fixed angle. The E6B2-C has one, and so does the AS5047P.
+
+The index has two uses. At start-up you turn the shaft until the pulse arrives and set the count to a known value, after which the position is absolute. In operation every pass of the index should find the same count modulo the counts per revolution, and a difference means counts have been lost. Omron's datasheet warns that its encoders can emit spurious pulses as power comes on and says to wait at least 0.1 s before using the outputs. Zero the count after that wait.
+
+An index on the motor shaft of a gearmotor repeats 102 times per turn of the output and cannot home a joint by itself. A switch on the output finds the right motor revolution and the index fixes the position within it. The Pololu encoder has no index channel, and a joint built on it homes against a switch or a hard stop.
+
+## Noise, pull-ups and outputs
+
+Encoder outputs come in three electrical forms. A push-pull output drives the line both high and low. An open-collector output, such as the E6B2-CWZ6C's, only pulls the line low and needs a pull-up resistor. A line-driver output sends each channel as a differential pair. Omron limits the open-collector model to 2 m of cable and the line-driver model to 100 m.
+
+With an open-collector output the pull-up sets how fast the line rises, because it has to charge the capacitance of the cable and the input. The RP2040's internal pull-up, the one `gpio_pull_up()` switches on, is 50 to 80 kΩ according to [its datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf). Take 200 pF as an example load. The input is guaranteed to read high above 2.0 V, and the line gets there after
+
+$$
+t = -RC \ln\!\left(1 - \frac{2.0}{3.3}\right) = 0.93\,RC
+$$
+
+which is 9.3 µs for 50 kΩ and 0.4 µs for an external 2.2 kΩ resistor.
+
+<Figure caption="The rising edge of an open-collector output into 200 pF, calculated for two pull-up resistors to 3.3 V.">
+  <PullUpEdge />
+</Figure>
+
+Falling edges are fast because the transistor pulls the line down directly, so a slow rise delays only the rising edges and shifts the apparent phase between A and B. At the gearmotor's 94 µs between edges, a delay of 9.3 µs is a tenth of the interval and the decoder still sees the edges in order. At the industrial encoder's 100 kHz each channel is high for only 5 µs, and the line is pulled low again at about 1.3 V without reaching the level the input is guaranteed to read as high. The internal pull-ups that `encoder_init()` switches on are a fallback for slow encoders. A 2.2 kΩ resistor costs 1.5 mA while the output is low, well inside the 35 mA the E6B2-CWZ6C can sink.
+
+Check the voltage as well. The Pololu encoder needs a supply of at least 3.5 V and its outputs swing from 0 V to that supply. In practice it runs from 5 V and produces 5 V signals. An RP2040 input must not go more than 0.5 V above its 3.3 V supply, so each channel needs a resistor divider or a level shifter. An open-collector output avoids the problem, since its pull-up can go straight to 3.3 V.
+
+Noise on a slow edge can make an input change state several times as the voltage passes the threshold. The RP2040's inputs have a Schmitt trigger, enabled by default, with 0.2 V of hysteresis at 3.3 V, which removes ripple smaller than that. Chatter that gets through is counted forward and back by the table decoder and cancels, at the price of extra interrupts.
+
+In [Tuning a PID position loop, one term at a time](/articles/pid-position-loop/), the controller reads `encoder_count()` every millisecond to decide how hard to drive the motor.

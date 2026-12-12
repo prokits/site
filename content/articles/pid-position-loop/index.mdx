@@ -1,0 +1,344 @@
+---
+title: "Tuning a PID position loop, one term at a time"
+description: "A simulated joint swings to 27° on a 20° command. Tune the controller in C and use the Python model to see what each gain changes."
+date: 2026-12-12
+author: Tushar Gaurav
+tag: Robotics and automation
+cover: /media/articles/pid-position-loop-cover.jpg
+coverAlt: "The wrist of a grey robot arm, with a camera mounted above a two-finger gripper, against a plain grey wall."
+---
+
+import { LoopDiagram, StepPDvsPID, StepPOnly, StepPvsPD, Windup } from './figures.tsx'
+
+Ask a robot joint to move 20° and hold a weight there. A position loop compares the angle you asked for with the angle the encoder reports, then drives the motor to close the gap. If it drives too hard, the joint swings past the target. If it drives too gently, the joint can stop several degrees short.
+
+I’ll tune a proportional–integral–derivative (PID) controller for the 12 V gearmotor from the [encoder article](/articles/quadrature-encoders/). A Raspberry Pi Pico reads a 64-count encoder on the motor shaft. On the other side of the 102.08:1 gearbox, a 0.25 kg mass hangs from a pulley with a radius of 100 mm.
+
+<Callout title="These curves are simulated">
+
+You can reproduce every curve with the Python model at the end. The gains apply to that model. On a real joint, follow the same tuning order and find the gains for your motor and load.
+
+</Callout>
+
+## The loop
+
+The controller runs at a fixed rate of 1 kHz. Each millisecond it reads the encoder count, subtracts it from the setpoint to get the error, and computes a duty between −1 and 1. An H-bridge applies that fraction of the 12 V supply to the motor, in either direction. The load torque is a disturbance the controller cannot see directly.
+
+<Figure caption="The position loop. Setpoint and position are in encoder counts, and the controller's output is a duty between −1 and 1.">
+  <LoopDiagram />
+</Figure>
+
+Position is measured in counts and the output is a duty, so the gains carry units. With 64 counts per motor revolution and a ratio of 1225/12, the output shaft has 18.15 counts per degree.
+
+| Gain | Unit | Multiplies |
+| --- | --- | --- |
+| $K_p$ | duty per count | the error |
+| $K_i$ | duty per count-second | the error summed over time |
+| $K_d$ | duty per count per second | the speed |
+
+## The model behind the curves
+
+The motor model is the standard one for a brushed DC motor. The winding current is the applied voltage less the back-EMF, divided by the resistance. The torque is $K$ times that current, and the shaft accelerates according to
+
+$$
+J\,\dot{\omega} = K\,\frac{dV_s - K\omega}{R} - B\omega - \tau_c\,\mathrm{sgn}(\omega) - \tau_L
+$$
+
+where $d$ is the duty and $\omega$ the speed of the motor shaft. The numbers are fitted to the published figures for the [Pololu 37D 100:1 gearmotor](https://www.pololu.com/product/4755) where they exist and assumed where they do not.
+
+| Parameter | Value | Basis |
+| --- | --- | --- |
+| Supply $V_s$ | 12 V | rated voltage |
+| Resistance $R$ | 2.2 Ω | 12 V over the 5.5 A stall current |
+| Constant $K$ | 0.011 N·m/A | no-load speed of 10,000 rpm at the motor |
+| Coulomb friction $\tau_c$ | 1.2 mN·m | no-load current of 0.2 A, shared with $B$ |
+| Viscous friction $B$ | 1.0 µN·m·s/rad | the rest of that current; the split is assumed |
+| Inertia $J$ | $4.2 \times 10^{-6}$ kg·m² | assumed; rotor inertia is not published |
+| Load $\tau_L$ | 2.4 mN·m | 0.245 N·m at the output, through the gearbox |
+
+Run at full duty with no load, the model's output shaft turns at 98 rpm against the 100 rpm on the product page.
+
+A duty of 1 produces a stall torque of $KV_s/R = 60$ mN·m at the motor, so holding the load takes 4% duty and friction is worth another 2% either way. The speed gain $K_v = V_s/K$ is 1,091 rad/s per unit duty, which is 11,100 counts per second. The mechanical time constant $\tau_m = JR/K^2$ is 76 ms.
+
+The model leaves out winding inductance, gearbox backlash and efficiency, PWM ripple, and every imperfection of the encoder except its resolution. Of these I would expect backlash to matter most, and a real joint to tolerate less gain than this one does.
+
+## The controller
+
+The controller computes three terms every sample and adds them:
+
+$$
+u[n] = K_p\,e[n] + I[n] - K_d\,\hat{v}[n], \qquad I[n] = I[n-1] + K_i\,e[n]\,T
+$$
+
+Here $e$ is the error in counts, $T$ is the sample period, and $\hat{v}$ is a filtered estimate of speed in counts per second. The output $u$ is clamped to the range −1 to 1 before it goes to the motor.
+
+```c title="pid.h"
+#pragma once
+#include <stdint.h>
+
+typedef struct {
+    float kp;          // duty per count
+    float ki;          // duty per count-second
+    float kd;          // duty per count/second
+    float dt;          // sample period, s
+    float d_alpha;     // derivative filter: dt / (tau_d + dt)
+    float integral;    // the integral term, in duty
+    float rate;        // filtered speed, counts/s
+    int32_t last_pos;
+} pid_ctl_t;
+
+float pid_step(pid_ctl_t *c, int32_t setpoint, int32_t pos);
+```
+
+```c title="pid.c"
+#include "pid.h"
+
+// One control step. Positions are in encoder counts.
+// Returns a duty from -1 to 1.
+float pid_step(pid_ctl_t *c, int32_t setpoint, int32_t pos) {
+    float e = (float)(setpoint - pos);
+
+    // D acts on the measurement: the speed from the last two positions,
+    // through a low-pass filter
+    float raw_rate = (float)(pos - c->last_pos) / c->dt;
+    c->last_pos = pos;
+    c->rate += c->d_alpha * (raw_rate - c->rate);
+
+    float u = c->kp * e + c->integral - c->kd * c->rate;
+    float duty = u > 1.0f ? 1.0f : (u < -1.0f ? -1.0f : u);
+
+    // Anti-windup: integrate only if the output is inside its limits,
+    // or the error is pulling it back towards them
+    if (u == duty || u * e < 0.0f) {
+        c->integral += c->ki * e * c->dt;
+    }
+    return duty;
+}
+```
+
+The integral is stored already multiplied by $K_i$, in units of duty. Its value can be compared directly with the output limit, and changing $K_i$ while the loop runs does not make the output jump.
+
+## P alone
+
+With only $K_p$, the output is proportional to the error. At $K_p = 0.008$ the output reaches full duty at an error of 125 counts, which is 6.9° at the output shaft.
+
+<Figure caption="Simulated response to a 20° step with proportional control only. More gain brings the joint closer to the setpoint and makes it overshoot and ring.">
+  <StepPOnly />
+</Figure>
+
+| $K_p$ | Overshoot | Rests short by | Predicted band |
+| --- | --- | --- | --- |
+| 0.0005 | none | 114 counts (6.3°) | 40 to 120 counts |
+| 0.002 | 17% | 29 counts (1.6°) | 10 to 30 counts |
+| 0.008 | 35% | 3 counts (0.2°) | 2.5 to 7.5 counts |
+
+Even when the joint overshoots, it settles short of the setpoint. A proportional controller needs some error to produce the torque that holds up the weight. Holding the load takes 4% duty, and friction holds the shaft still anywhere the drive is within 2% of that. The joint can therefore come to rest anywhere $K_p e$ lies between 0.02 and 0.06, which gives the band in the last column. The same effect is visible before the step, where each curve starts below zero because the load has already pulled the joint down until the error was large enough to hold it.
+
+The overshoot comes from the motor's own dynamics. Ignoring friction and the output limit, the closed loop is second order, with a damping ratio of
+
+$$
+\zeta = \frac{1}{2\sqrt{K_v K_p \tau_m}}
+$$
+
+with $K_v$ in counts per second per unit duty. That gives 0.77, 0.38 and 0.19 for the three gains. Each fourfold increase in $K_p$ halves the damping, so proportional control alone forces a choice between a large resting error and a response that rings.
+
+## Adding D
+
+The derivative term subtracts a duty proportional to speed. It acts like extra viscous friction and adds to the damping:
+
+$$
+\zeta = \frac{1 + K_v K_d}{2\sqrt{K_v K_p \tau_m}}
+$$
+
+With $K_d = 0.0002$ the product $K_v K_d$ is 2.2, and the damping ratio at $K_p = 0.008$ rises from 0.19 to 0.62.
+
+<Figure caption="The same step with and without the derivative term. With it, the overshoot falls from 35% to 2.7% and the ringing is gone.">
+  <StepPvsPD />
+</Figure>
+
+In the simulation the peak drops from 27.0° to 20.6°. The joint settles within 0.5° of the setpoint in 148 ms, down from 455 ms. Halving $K_d$ leaves 16% overshoot. Doubling it eliminates overshoot, but the joint approaches so slowly that friction stops it 7 counts short instead of 3.
+
+### Derivative on measurement
+
+The textbook D term differentiates the error. The code differentiates the measured position and subtracts the result. While the setpoint is constant the two are identical, because the error changes only when the position does. They differ at the instant the setpoint steps. A 20° step is 363 counts of error arriving in one sample, which the textbook form reads as a speed of 363,000 counts per second and turns into a spike of 73 times full output. The position has not moved, so a derivative taken from the measurement sees nothing.
+
+### Filtering
+
+The position arrives in whole counts. One count in one 1 ms sample reads as 1,000 counts per second, so the raw D term can only move in steps of $K_d/T = 0.2$ duty, a fifth of full output for a single count. The code smooths the speed with a first-order low-pass filter of time constant $\tau_d = 5$ ms, which is `d_alpha` = 1/6 at 1 kHz and cuts the step for one count to 0.033. In the simulation the unfiltered loop overshoots by 4.9% with the duty jumping by up to 0.25 from one sample to the next. The filtered loop overshoots by 2.7% and its largest jump is 0.09.
+
+## Adding I
+
+The PD loop still rests 3 counts short, because 3 counts times 0.008 is 2.4% duty and the load needs more than that to move. The integral term sums the error over time, so any error that persists keeps raising the output until the joint moves.
+
+<Figure caption="A close view of the last few degrees. The PD loop rests 3 counts below the setpoint. Adding the integral term removes that error and adds overshoot on the way.">
+  <StepPDvsPID />
+</Figure>
+
+With $K_i = 0.05$ the joint settles on the setpoint count. The overshoot rises from 2.7% to 13%, and the response is within 2.5 counts after 481 ms.
+
+The load stays the same throughout this move, so the integral term needs to finish close to where it began. It grows while the joint is below the setpoint and can only shrink when the joint goes past it. Increasing $K_i$ corrects the resting error faster at the cost of more overshoot.
+
+| $K_i$ | Overshoot | Within 2.5 counts after |
+| --- | --- | --- |
+| 0.02 | 7.9% | 945 ms |
+| 0.05 | 13% | 481 ms |
+| 0.1 | 20% | 379 ms |
+
+## Windup
+
+A 180° step starts with 3,267 counts of error. The proportional term alone calls for full voltage until the error drops below 125 counts. An unprotected integrator keeps adding up the error long after the output hits its limit.
+
+<Figure caption="A 180° step that saturates the output for 357 ms. With the integrator free the joint overshoots by 83%. Clamped, the same gains overshoot by 2.3%.">
+  <Windup />
+</Figure>
+
+The free integrator reaches 37, in units where the output limit is 1. The joint passes 180° after 394 ms with the output still pinned at full forward, and stays pinned until 632 ms, by which time it is far past the target. It peaks at 329° and is not within 1° of the setpoint until 1,452 ms.
+
+The fix in `pid_step()` is one condition. The integrator is updated only when the output is inside its limits, or when the error has the opposite sign to the output and integrating would bring it back. During the long saturated stretch it holds its value. With that rule the integral term peaks at 0.44, the joint peaks at 184.1°, and it is within 1° after 539 ms. [Chapter 11 of Åström and Murray's Feedback Systems](https://fbswiki.org/wiki/index.php/PID_Control) has sections on integral windup and on filtering the derivative.
+
+## Sample rate, resolution and D
+
+Running the loop faster does not make the D term cleaner. The raw step for one count is $K_d/T$, so it grows as the period shrinks: 0.2 duty at 1 kHz and 2.0 at 10 kHz, where a single count swings the output across its whole range. Simulated without the filter at 10 kHz, the same gains overshoot by 8.0% and the joint rests 7 counts short.
+
+The filter fixes this, provided its time constant is fixed in seconds and `d_alpha` is recomputed from it whenever the sample rate changes. With the filter the step for one count is $K_d/(\tau_d + T)$, which is 0.033 at 1 kHz and 0.039 at 10 kHz. Once the period is much shorter than $\tau_d$, the sample rate stops mattering to the D term.
+
+Resolution helps directly. With more counts per revolution each count is a smaller angle, and the same physical gain is a smaller number per count. An encoder with 4,000 counts per revolution on the same shaft would make every step in the D term more than 60 times smaller.
+
+The sample rate has a floor too, but this loop is nowhere near it. Its natural frequency $\sqrt{K_v K_p/\tau_m}$ is 34 rad/s, about 5 Hz. Simulated at 100 Hz with the same gains, the PD loop overshoots by 3.4%, against 2.7% at 1 kHz. What the controller does need is a constant period, because both the integral and the derivative assume $T$ never changes.
+
+## Tuning order
+
+1. With every gain at zero, apply a small positive duty by hand and check that the count rises. If it falls, fix the wiring first.
+2. Raise $K_p$, doubling it each time, until a small step overshoots and rings two or three times. Note where the joint rests.
+3. Add $K_d$ until the overshoot is almost gone. If the output chatters, lengthen $\tau_d$ before you lower $K_d$.
+4. Add $K_i$ last, starting small, until the resting error clears in a time you can accept.
+5. Command the largest move the joint will ever make and confirm that the integral term stays inside the output limit.
+
+## Running it on the Pico
+
+The loop below uses `encoder_init()` and `encoder_count()` from the [encoder article](/articles/quadrature-encoders/) and drives an H-bridge that takes a PWM input and a direction input. The PWM runs at 20 kHz. At the Pico's 125 MHz system clock that is 6,250 counter ticks per cycle, so the duty has more than 12 bits of resolution.
+
+```c title="joint.c"
+#include <math.h>
+#include "pico/stdlib.h"
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
+#include "pid.h"
+
+#define PWM_PIN 14
+#define DIR_PIN 15
+#define LOOP_HZ 1000
+#define PWM_HZ  20000
+
+void encoder_init(void);            // from the encoder article
+int32_t encoder_count(void);
+
+static uint32_t pwm_period;         // counter ticks in one PWM cycle
+
+static void motor_init(void) {
+    gpio_init(DIR_PIN);
+    gpio_set_dir(DIR_PIN, GPIO_OUT);
+    gpio_set_function(PWM_PIN, GPIO_FUNC_PWM);
+    uint slice = pwm_gpio_to_slice_num(PWM_PIN);
+    pwm_period = clock_get_hz(clk_sys) / PWM_HZ;    // 6250 at 125 MHz
+    pwm_set_wrap(slice, (uint16_t)(pwm_period - 1));
+    pwm_set_gpio_level(PWM_PIN, 0);
+    pwm_set_enabled(slice, true);
+}
+
+static void motor_set(float duty) {                 // -1 to 1
+    gpio_put(DIR_PIN, duty >= 0.0f);
+    uint16_t level = (uint16_t)(fabsf(duty) * (float)pwm_period);
+    pwm_set_gpio_level(PWM_PIN, level);
+}
+
+int main(void) {
+    encoder_init();
+    motor_init();
+
+    const float dt = 1.0f / LOOP_HZ, tau_d = 0.005f;
+    pid_ctl_t pid = {
+        .kp = 0.008f, .ki = 0.05f, .kd = 2e-4f,
+        .dt = dt, .d_alpha = dt / (tau_d + dt),
+        .last_pos = encoder_count(),
+    };
+    int32_t setpoint = 363;         // 20 degrees, 18.15 counts per degree
+
+    absolute_time_t next = get_absolute_time();
+    while (true) {
+        next = delayed_by_us(next, 1000000 / LOOP_HZ);
+        sleep_until(next);          // fixed period, no drift
+        motor_set(pid_step(&pid, setpoint, encoder_count()));
+    }
+}
+```
+
+The loop keeps its period by sleeping until an absolute deadline that advances by exactly 1 ms each time, so the time the control step takes does not stretch the period. Setting `last_pos` to the current count before the first step stops the D term from reading the starting position as a burst of speed.
+
+This file passed a compiler check against the Pico SDK headers. It hasn’t been tested on a motor. Given the setpoints and positions from three simulation runs, `pid_step()` matched the Python controller’s duty to within one part in a million.
+
+## The simulation
+
+The curves come from this function. It runs the controller once per sample period and integrates the motor model in 20 µs steps between samples, with the position quantised to whole counts as the encoder would deliver it.
+
+```python title="simulate.py"
+"""A DC gearmotor position loop, the model behind the step responses."""
+import math
+
+V_SUPPLY = 12.0       # V
+R = 2.2               # ohm, winding resistance
+K = 0.011             # N*m/A and V*s/rad, torque and back-EMF constant
+J = 4.2e-6            # kg*m^2 at the motor shaft: rotor plus load
+B = 1.0e-6            # N*m*s/rad, viscous friction
+TAU_C = 1.2e-3        # N*m, Coulomb friction
+TAU_LOAD = 2.4e-3     # N*m at the motor shaft, 0.245 N*m at the output
+GEAR = 1225 / 12      # 102.083:1
+CPR = 64              # encoder counts per motor revolution
+COUNTS_PER_DEG = CPR * GEAR / 360
+SIM_DT = 20e-6        # s, integration step for the motor
+
+
+def simulate(kp, ki, kd, step_deg, t_end,
+             fs=1000, tau_d=0.005, antiwindup=True):
+    """Step the setpoint at t = 0.
+
+    Returns rows of (t, output angle in degrees, duty, integral term).
+    """
+    dt = 1.0 / fs
+    alpha = dt / (tau_d + dt)
+    theta = omega = 0.0                    # motor shaft: rad, rad/s
+    integral = rate = 0.0
+    last_pos = 0
+    rows = []
+    for n in range(round((1.0 + t_end) * fs)):
+        t = n * dt - 1.0       # one second to settle under the load first
+        setpoint = round(step_deg * COUNTS_PER_DEG) if t >= 0 else 0
+
+        # controller: the same arithmetic as pid_step() in C
+        pos = math.floor(theta * CPR / (2 * math.pi))
+        e = setpoint - pos
+        rate += alpha * ((pos - last_pos) / dt - rate)
+        last_pos = pos
+        u = kp * e + integral - kd * rate
+        duty = max(-1.0, min(1.0, u))
+        if not antiwindup or u == duty or u * e < 0:
+            integral += ki * e * dt
+        rows.append((t, math.degrees(theta) / GEAR, duty, integral))
+
+        # motor: the duty holds for one sample period
+        for _ in range(round(dt / SIM_DT)):
+            torque = K * (duty * V_SUPPLY - K * omega) / R
+            drive = torque - B * omega - TAU_LOAD
+            if omega == 0.0 and abs(drive) <= TAU_C:
+                continue                   # held by friction
+            moving = omega if omega != 0.0 else drive
+            direction = math.copysign(1.0, moving)
+            new_omega = omega + (drive - TAU_C * direction) / J * SIM_DT
+            if omega != 0.0 and new_omega * omega < 0:
+                new_omega = 0.0    # stopped; friction takes over
+            omega = new_omega
+            theta += omega * SIM_DT
+    return rows
+```
+
+`simulate(0.008, 0.05, 2e-4, 20, 0.8)` reproduces the PID curve above, and passing `antiwindup=False` with a 180° step reproduces the windup. Before you put gains on a real joint, refit the constants at the top to your own motor's stall current, no-load speed and no-load current, and run the tuning order against the model first. To try a different speed estimate for the D term, use `encoder_speed()` from the encoder article. Its resolution comes from the timer that records each edge.

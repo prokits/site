@@ -2,12 +2,26 @@ import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { articles } from './scripts/articles/plugin.ts'
+
+const page = (file: string) => path.resolve(import.meta.dirname, file)
 
 // https://vite.dev/config/
 // The kit lives as plain files in public/assets (copied byte for byte from the skill) and is never
 // bundled: Vite's own output goes to dist/app, so dist/assets holds only the kit.
+// Four static pages, each its own HTML file and entry: / (index.html, src/main.tsx) and /hardware/,
+// /academy/, /platform/ (<page>/index.html, src/entries/<page>.tsx). scripts/prerender.mjs lists the
+// same four. appType 'mpa' serves each folder's index.html in dev and answers an unknown path with a
+// 404, as the static host will, instead of the home page.
+//
+// The articles (scripts/articles/plugin.ts): the index, /articles/ (articles/index.html,
+// src/entries/articles.tsx), and one page an article, /articles/<slug>/, all built from one template
+// (articles/_article.html, src/entries/article.tsx) that the prerender writes out once a slug. Each
+// article's body is its own chunk (the manifest tells the prerender which, to preload it). The react
+// plugin takes .mdx too, so an edit to an article's body updates the page in place in dev.
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [articles(), react({ include: /\.(mdx|[jt]sx?)$/ }), tailwindcss()],
+  appType: 'mpa',
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
@@ -15,5 +29,17 @@ export default defineConfig({
   },
   build: {
     assetsDir: 'app',
+    manifest: true,
+    // Vite 8's name for rollupOptions (still accepted, but deprecated)
+    rolldownOptions: {
+      input: {
+        index: page('index.html'),
+        hardware: page('hardware/index.html'),
+        academy: page('academy/index.html'),
+        platform: page('platform/index.html'),
+        articles: page('articles/index.html'),
+        article: page('articles/_article.html'),
+      },
+    },
   },
 })

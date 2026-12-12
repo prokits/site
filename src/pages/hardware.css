@@ -1,0 +1,98 @@
+/* ---------------------------------------------------------------- hero: where the photograph is cut */
+/* Desktop: the photograph covers the first screen under the opaque header, so the header's bottom line
+   lies on whatever row of it reaches y = --nav. Cut at the top of the photograph (50% 0%), that row is
+   the arm's light grey cap, and the line vanished into it across the arm. 10% down the photograph is the
+   one band of dark backdrop between the cap and the elbow joint, so that row is put at the header's foot:
+   the offset is --nav less a tenth of the photograph's rendered height (cover: 2/3 of the width, or the
+   screen's height), held inside the slack cover leaves (0 to the screen less that height).
+   Tablet and phone (the kit sets the photograph under the header): the whole height of the photograph,
+   cut to its right, so the arm and the gripper are in the crop. */
+.hw-hero > .hero__bg {
+  --hw-h: max(100vw * 2 / 3, 100svh);
+  --ly-pos: 50% clamp(100svh - var(--hw-h), var(--nav) - 0.1 * var(--hw-h), 0px);
+  --ly-pos-phone: 100% 100%;
+}
+/* Tablet and phone: the words stand on the page ground under the photograph, so they take the page's
+   ink. layout.css gives them its colours with `.hero--photo[data-tone]` there, but its desktop rule for
+   white words, `.hero--photo[data-box="none"][data-tone="dark"]`, is the more specific and won: the h1
+   and the lead were white on the paper. Same tokens as layout.css's tablet rule, one step more specific */
+@media (max-width: 1023px) {
+  .hw-hero.hero--photo[data-box="none"][data-tone="dark"] {
+    color: var(--p-ink); --ink: var(--p-ink); --muted: var(--p-muted);
+    --line: color-mix(in oklab, var(--p-ink) 11%, transparent); --line-strong: color-mix(in oklab, var(--p-ink) 20%, transparent);
+  }
+}
+/* a tablet: at the kit's min(46svh, 56vw) the words ended 246px over the fold at 820x1180 and an empty
+   band of ground closed the first screen. The photograph takes what the words (about 360px: three h1
+   lines, the lead, the buttons) leave under it, at most 62svh and at least 160px */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hw-hero.hero--photo { --photo: clamp(160px, 100svh - var(--nav) - var(--hgap) - var(--hpadb) - var(--bar) - 380px, 62svh); }
+}
+/* a phone: the h1's three lines, the lead's four and the two stacked buttons ran the first screen 17px
+   past the fold at 390x844; the photograph gives 24px back (330px tall there), so the hero is one screen */
+@media (max-width: 639px) { .hw-hero.hero--photo { --photo: calc(42svh - var(--s-5)); } }
+
+/* ---------------------------------------------------------------- with: the two tiles */
+/* the platform tile's lit panel is its picture area: it fills the 16:9 area with the area's corners,
+   so the window stands on one ground, as the academy tile's photograph fills its area */
+#with .tile__media > .with__panel { position: absolute; inset: 0; min-height: 0; border-radius: inherit; }
+/* each tile's line on one line where the tile is wide enough (the kit's 52ch broke the platform's line
+   after "a" and left its link 25px under the academy's): the two tiles keep one height and one foot */
+#with .tile > p { max-width: none; }
+/* from 1024 the section is one screen tall, and on a short one (1024x768, 1280x720, 1366x768) the 16:9
+   pictures ran the links 25 to 58px past its foot, over the next section. The tiles' grid takes what the
+   screen leaves under the head; its rows are the two tiles' rows (subgrid), so both pictures keep one
+   height and the names, lines and links one line each: the picture row is 16:9 at most and gives up
+   what the screen lacks (at 1440x900 it stays 16:9). On a tablet the two tiles stay side by side, and
+   16:9 left 447px of ground under them at 820x1180: there both pictures are 4:5, given up in the same
+   way where the screen is shorter */
+@media (min-width: 640px) {
+  #with > .wrap > .grid { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, auto) auto auto auto; align-content: start; }
+  #with .tile { grid-row: span 4; grid-template-rows: subgrid; }
+  #with .tile__media { align-self: stretch; justify-self: stretch; min-height: 0; }
+}
+@media (min-width: 640px) and (max-width: 1023px) { #with .tile--wide { --tile-ratio: 4 / 5; } }
+/* a phone: the two tiles stack under the h2 and its line, 4:3 pictures (the arm's window needs the
+   height), the section as tall as they are. Held to two screens it left 430px of empty ground between
+   the academy tile and the questions */
+@media (max-width: 639px) {
+  #with .tile--wide { --tile-ratio: 4 / 3; }
+  #with .tile--wide + .tile--wide { margin-top: var(--s-6); }
+}
+
+
+/* Station count for a single class. */
+main > #lab.photo-band {
+  display: block; background: #161717; color: white; height: auto;
+  min-height: 0; padding-block: var(--breathing);
+}
+#lab > .wrap { height: auto; align-items: flex-end; }
+#lab > img { object-position: 45% 55%; }
+#lab::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, transparent 22%, rgb(9 11 12 / 80%) 57%, #0a0b0c);
+}
+.lab-plan { width: 42%; max-width: 490px; }
+.lab-plan h2 { color: inherit; }
+.lab-plan p { max-width: 44ch; font-size: var(--t-lead); margin-top: 20px; }
+.lab-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 36px 0; }
+.lab-inputs label { font-size: var(--t-small); }
+.lab-inputs input {
+  display: block; width: 100%; height: 52px; margin-top: 10px; padding: 0 14px;
+  color-scheme: dark; border: 1px solid #858585; border-radius: 8px;
+  background: #202224; font: 500 20px var(--font-text); color: white;
+}
+.lab-result {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 24px; padding-top: 20px; border-top: 1px solid #555;
+}
+.lab-result output { font-size: 24px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lab-result .link { color: white; }
+@media (max-width: 900px) {
+  main > #lab.photo-band { padding-top: 0; }
+  #lab::before { display: none; }
+  #lab > img { position: static; width: 100%; height: auto; aspect-ratio: 1.8; border-radius: 0; }
+  .lab-plan { width: 100%; max-width: none; padding-top: 44px; }
+  .lab-inputs { gap: 12px; }
+  .lab-inputs label { display: flex; flex-direction: column; justify-content: space-between; }
+}

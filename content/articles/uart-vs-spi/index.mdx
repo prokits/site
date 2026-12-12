@@ -1,0 +1,262 @@
+---
+title: "UART vs SPI: choosing a serial bus for a robot"
+description: "Wire a GPS receiver and a motor encoder to a Raspberry Pi Pico. Learn to spot a UART timing error and recognise an SPI reply shifted by one bit."
+date: 2026-12-12
+author: Tushar Gaurav
+tag: Embedded systems and IoT
+cover: /media/articles/uart-vs-spi-cover.jpg
+coverAlt: "Two hands guide a twisted four-wire cable across a green circuit board on a metal workbench."
+featured: true
+---
+
+import { BaudDrift, BusWiring, SpiModes, SpiTransfer, UartFrame } from './figures.tsx'
+
+A GPS receiver can send a new position as soon as it has one. A motor controller needs the shaft angle at a particular instant in its control loop. Those two jobs call for different timing.
+
+In the [Raspberry Pi Pico C SDK](https://www.raspberrypi.com/documentation/pico-sdk/hardware.html) examples below, the GPS receiver sends text over UART. Each end keeps its own time. The Pico reads the magnetic encoder over SPI, supplying a clock when it wants a reading.
+
+## What each wire does
+
+A UART link has one data wire in each direction and a ground. Each device's TX pin drives the other's RX pin, and both ends can talk at once. Nothing on the cable marks where a bit starts or ends. Both ends are set to the same bit rate in advance, and each times the bits with its own oscillator.
+
+SPI has four signals. The controller drives the clock, SCK, and a data line out, MOSI. The peripheral drives a data line back, MISO. A chip-select line, CS, tells one peripheral that the clock is meant for it.
+
+<Figure wide caption="A UART link crosses TX to RX and shares only a ground. SPI adds a clock from the controller, and each extra peripheral costs one more select line.">
+  <BusWiring />
+</Figure>
+
+## The UART frame
+
+The line idles high. A frame begins with a start bit, which holds the line low for one bit period. The data bits follow, least significant first, then an optional parity bit, then a stop bit that returns the line high for at least one bit period. The common format is 8N1: eight data bits, no parity, one stop bit. That puts ten bit periods on the wire for each byte, so 115,200 baud carries 11,520 bytes a second.
+
+<Figure caption="The byte 0x4B at 8N1. The start bit pulls the line low, the data bits follow least significant first, and the receiver samples each bit at its centre.">
+  <UartFrame />
+</Figure>
+
+The receiver times the whole frame from the falling edge of the start bit. The [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) describes how its ARM PL011 UART does this. An internal clock, Baud16, runs at 16 times the baud rate. When the line goes low, the receiver counts eight clock cycles and checks again. If the line is still low half a bit later, the receiver accepts the start bit. It then samples every 16 cycles, at the centre of each bit. Each sample is a majority vote of three readings, so one bad reading is outvoted.
+
+In 8N1 the stop bit is the only check the receiver has. If the line is not high when the stop bit is sampled, the UART flags a framing error.
+
+## How much mismatch survives
+
+The receiver restarts its count at every start bit, so clock error builds up over a single frame. In 8N1, the receiver takes its last sample at the centre of the stop bit, 9.5 bit periods after the start edge. If the receiver’s bit period is longer than the transmitter’s by a fraction $e$, the last sample arrives $9.5e$ bit periods late. Half a bit of drift puts it on the boundary of the next frame.
+
+$$
+9.5\,e = 0.5 \quad\Rightarrow\quad e = 5.3\%
+$$
+
+<Figure caption="The same frame read by a receiver whose clock is slow. At 2.5% the last sample is a quarter of a bit late and still inside the stop bit. At 5.3% it falls on the end of the stop bit.">
+  <BaudDrift />
+</Figure>
+
+A real receiver has less room. With 16 samples per bit it can place the start edge only to within one-sixteenth of a bit, which leaves $0.5 - 0.0625 = 0.4375$ of a bit to spend, and $0.4375 / 9.5 = 4.6\%$. [Table 19-2 of the ATmega328P datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) agrees. It allows a total error of +4.58% to −4.54% for eight data bits, and recommends no more than ±2.0% at the receiver so that the two ends share the budget.
+
+Each end's own error counts against that 4.6%. A baud rate comes from dividing a clock, and the division is often inexact. A 16 MHz ATmega328P asked for 115,200 baud can produce 111,111, which is 3.5% low, or 117,647 with its double-speed option, which is 2.1% high (table 19-12 of the same datasheet). The RP2040 divides its 125 MHz clock by a 16-bit integer with a 6-bit fraction, and at 115,200 it lands on 115,207.
+
+A transmitter that is 3.5% low still fits inside the limit when the receiver is exact, with about 1% left for the far end's crystal, slow edges and noise. I would not build on that margin. Choose a rate that both ends can divide to within 1%.
+
+<Callout title="Check the rate you got">
+
+`uart_init()` returns the baud rate the divider produced. Print it once during bring-up and compare it with the other device's rate.
+
+</Callout>
+
+## SPI: a clocked exchange
+
+On SPI, the controller sends the clock along with the data. The peripheral uses the edges of SCK to time each bit. Both ends follow the same clock, so there’s no drift to accumulate across a frame.
+
+Each side has a shift register. On every clock cycle the controller shifts one bit out on MOSI while the peripheral shifts one bit out on MISO, and each captures the other's bit. After eight cycles the two registers have exchanged contents. To read a byte you clock out a byte, and while you write one, a byte comes back whether it means anything or not.
+
+Chip select frames the exchange. The controller pulls CS low before the first clock edge and raises it after the last. While CS is high the peripheral ignores SCK and releases MISO, which lets several peripherals share that wire.
+
+<Figure caption="One byte each way in mode 0. Both sides change their data on a falling edge of SCK and sample on the next rising edge. The controller sends 0xB2 while the peripheral returns 0x2D, most significant bit first.">
+  <SpiTransfer />
+</Figure>
+
+SPI parts usually send the most significant bit first, the opposite of a UART, and the Pico SDK's `spi_set_format()` accepts nothing else.
+
+## The four SPI modes
+
+Two bits describe the clock. CPOL is the level SCK rests at between transfers. CPHA selects which edge of each cycle samples the data: the first edge after idle when CPHA is 0, the second when it is 1. Both sides change their outputs on the other edge.
+
+| Mode | CPOL | CPHA | SCK idles | Samples on |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | low | rising edge |
+| 1 | 0 | 1 | low | falling edge |
+| 2 | 1 | 0 | high | falling edge |
+| 3 | 1 | 1 | high | rising edge |
+
+<Figure caption="The four modes. In each, the data changes on one clock edge and is sampled on the other. Modes 0 and 3 sample on the rising edge, modes 1 and 2 on the falling edge.">
+  <SpiModes />
+</Figure>
+
+The peripheral's datasheet fixes the mode. The [AS5047P magnetic encoder](https://www.infineon.com/assets/row/public/documents/30/49/infineon-as5047p-datasheet-en.pdf) uses mode 1 and no other. The [ICM-42688-P IMU](https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000347-icm-42688-p-v1.6.pdf) accepts modes 0 and 3, which is possible because both sample on the rising edge and differ only in where the clock rests.
+
+Choose the wrong sampling edge and the controller reads MISO at the instant the peripheral is changing it. A few nanoseconds of delay decide whether it catches each bit before the change or after, so the byte arrives shifted by one place, or shifted on some transfers and correct on others. A register with a known value makes the fault easy to recognise. The ICM-42688-P's WHO_AM_I register holds 0x47, which is 0100 0111 in binary. A reply of 0x23 or 0x8E is the same pattern moved one place right or left, and the mode is the first thing to check.
+
+## Speed, distance and errors
+
+A UART is limited by its oversampling. The RP2040's top rate is its UART clock divided by 16, which is 7.8 Mbaud at 125 MHz. An SPI clock travels with the data, so the AS5047P accepts 10 MHz and the ICM-42688-P 24 MHz. With no start or stop bits, a 10 MHz bus moves 1.25 megabytes a second, about a hundred times what 115,200 baud manages.
+
+Neither bus was designed to leave the board or a short cable, and SPI is the stricter of the two because the peripheral's reply makes a round trip inside half a clock period. At the AS5047P's 10 MHz limit the controller samples 50 ns after the edge that told the sensor to shift, and the datasheet allows the sensor 51 ns to put valid data on MISO. Nothing is left for the wire, so the code below runs the bus at 1 MHz. A UART has no round trip to make. For a long run you keep the same frames and put a differential transceiver at each end, and TI's [RS-485 design guide](https://www.ti.com/lit/an/slla272d/slla272d.pdf) gives 4,000 feet (about 1.2 km) at 100 kbit/s.
+
+A UART notices some failures. The RP2040 flags a framing error, a parity error if parity is enabled, and an overrun when a byte arrives with the receive FIFO full. An SPI controller can read a full word from MISO even with the sensor unplugged. To catch a bad reading, check the data itself. Every AS5047P frame carries a parity bit, every NMEA sentence ends in a checksum, and every packet of the [Dynamixel Protocol 2.0](https://emanual.robotis.com/docs/en/dxl/protocol2/) ends in a 16-bit CRC. Where a sensor offers no check, read its identity register at start-up and stop if the value is wrong.
+
+## More than two devices
+
+On SPI each added peripheral shares the three bus wires and costs one GPIO for its select line.
+
+A UART is a link between two devices, because two TX outputs cannot drive the same wire. Sharing one takes addresses inside the data and a rule about who drives the wire. The [Dynamixel XL430-W250](https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/) servo does it this way. Its bus is one half-duplex data wire at TTL levels carrying ordinary 8N1 frames, and each servo has an ID from 0 to 252. The cost falls on the controller, which has to switch its own transmitter off after every packet so the reply can come back on the same wire.
+
+## Where each turns up
+
+UART suits modules that have their own processor and their own clock. The Pico's default debug console is UART0 on GP0 and GP1 at 115,200 baud. The [u-blox NEO-M8 GPS receiver](https://content.u-blox.com/sites/default/files/NEO-M8-FW3_DataSheet_UBX-15031086.pdf) powers up sending NMEA text at 9,600 baud, 8N1. The XL430 servo defaults to 57,600 baud and goes up to 4.5 Mbit/s, and Robotis notes that a baud-rate error under 3% does not affect communication, which sits inside the budget worked out above.
+
+SPI suits chips that sit on the same board as the microcontroller and are read on its schedule, often thousands of times a second. On a robot that means the magnetic angle sensor on a motor shaft, the IMU, and counter chips such as the [LS7366R](https://lsicsi.com/wp-content/uploads/2021/06/LS7366R.pdf), which counts the edges of a fast incremental encoder in hardware.
+
+## Choosing between them
+
+| You are connecting | Use | Because |
+| --- | --- | --- |
+| A laptop or a terminal | UART | A USB serial adapter is all the other end needs |
+| A module with its own processor | UART | It sends when it has data, timed by its own clock |
+| A sensor chip read at 1 kHz or faster | SPI | Megahertz clocks and no framing overhead |
+| Several chips on one board | SPI | Three shared wires and one select line each |
+| A device at the far end of a cable | UART | No round-trip timing, and RS-485 transceivers extend it |
+| Many devices along one cable | UART, half duplex | Addresses in the packet replace select lines |
+
+## UART in code
+
+This program reads NMEA sentences from a GPS receiver on UART1 and checks each one. The receiver's TX goes to GP5, which is UART1 RX on the Pico, and the grounds are joined. A sentence runs from `$` to a line feed and ends with `*` and two hex digits, the XOR of every character between the `$` and the `*`. The GGA example in the [u-blox protocol specification](https://content.u-blox.com/sites/default/files/products/documents/u-blox8-M8_ReceiverDescrProtSpec_UBX-13003221.pdf) passes `nmea_valid()`, and fails once any character of the payload is changed.
+
+```c title="gps_uart.c"
+#include <stdio.h>
+#include <stdlib.h>
+#include "pico/stdlib.h"
+#include "hardware/uart.h"
+
+#define GPS_UART   uart1
+#define GPS_TX_PIN 4
+#define GPS_RX_PIN 5
+
+// "$", payload, "*", then two hex digits: the XOR of the payload.
+static bool nmea_valid(const char *s) {
+    if (*s++ != '$') return false;
+    uint8_t sum = 0;
+    while (*s && *s != '*') sum ^= (uint8_t)*s++;
+    return *s == '*' && (uint8_t)strtoul(s + 1, NULL, 16) == sum;
+}
+
+int main(void) {
+    stdio_init_all();
+
+    uint actual = uart_init(GPS_UART, 9600);
+    gpio_set_function(GPS_TX_PIN, GPIO_FUNC_UART);
+    gpio_set_function(GPS_RX_PIN, GPIO_FUNC_UART);
+    uart_set_format(GPS_UART, 8, 1, UART_PARITY_NONE);   // 8N1
+    printf("GPS UART at %u baud\n", actual);
+
+    char line[128];
+    size_t len = 0;
+    while (true) {
+        char c = uart_getc(GPS_UART);      // blocks until a byte arrives
+        if (c == '$') len = 0;             // every sentence starts here
+        if (len < sizeof line - 1) line[len++] = c;
+        if (c == '\n') {
+            line[len] = '\0';
+            printf("%s %s", nmea_valid(line) ? "ok " : "BAD", line);
+            len = 0;
+        }
+    }
+}
+```
+
+`uart_getc()` blocks, which is fine for a program that does nothing else. The RP2040's receive FIFO holds 32 bytes, which is 33 ms of data at 9,600 baud. A main loop that stays away longer loses bytes, and the checksum rejects the damaged sentence. In a robot that is also running a control loop, read the UART from its receive interrupt.
+
+## SPI in code
+
+The AS5047P reports the shaft angle as a 14-bit number. Its datasheet sets the bus format: mode 1, most significant bit first, 16-bit frames. A command frame holds a 14-bit register address, a read bit at bit 14 and an even-parity bit at bit 15, which makes the read command for the angle register 0xFFFF. The reply comes back in the following frame with its own parity bit and an error flag, so one reading takes two frames, and the second carries a read of the NOP register.
+
+```c title="as5047p_spi.c"
+#include <stdio.h>
+#include "pico/stdlib.h"
+#include "hardware/spi.h"
+
+#define ENC_SPI  spi0
+#define PIN_MISO 16     // the SDK calls this pin SPI0 RX
+#define PIN_CS   17
+#define PIN_SCK  18
+#define PIN_MOSI 19     // SPI0 TX
+
+#define REG_NOP      0x0000
+#define REG_ANGLECOM 0x3FFF
+
+// True if v has an odd number of 1 bits.
+static bool odd_parity(uint16_t v) {
+    v ^= v >> 8;
+    v ^= v >> 4;
+    v ^= v >> 2;
+    v ^= v >> 1;
+    return v & 1;
+}
+
+static uint16_t read_command(uint16_t reg) {
+    uint16_t cmd = 0x4000 | reg;           // bit 14 set: read
+    if (odd_parity(cmd)) cmd |= 0x8000;    // bit 15 makes the 1s even
+    return cmd;
+}
+
+// One 16-bit frame. The waits cover the datasheet's minimum times:
+// 350 ns from CSn low to the first clock edge, half a clock period from
+// the last clock edge to CSn high, and 350 ns of CSn high between frames.
+static uint16_t transfer16(uint16_t tx) {
+    uint16_t rx;
+    gpio_put(PIN_CS, 0);
+    busy_wait_us(1);
+    spi_write16_read16_blocking(ENC_SPI, &tx, &rx, 1);
+    busy_wait_us(1);
+    gpio_put(PIN_CS, 1);
+    busy_wait_us(1);
+    return rx;
+}
+
+// The reply to a command arrives in the next frame, so a read takes two.
+static bool read_angle(uint16_t *angle) {
+    transfer16(read_command(REG_ANGLECOM));
+    uint16_t rx = transfer16(read_command(REG_NOP));
+    if (odd_parity(rx)) return false;      // a bit flipped in transit
+    if (rx & 0x4000) return false;         // EF: the sensor saw an error
+    *angle = rx & 0x3FFF;
+    return true;
+}
+
+int main(void) {
+    stdio_init_all();
+
+    spi_init(ENC_SPI, 1000 * 1000);        // 1 MHz; the limit is 10 MHz
+    // mode 1: the clock idles low and data is sampled on the falling edge
+    spi_set_format(ENC_SPI, 16, SPI_CPOL_0, SPI_CPHA_1, SPI_MSB_FIRST);
+    gpio_set_function(PIN_MISO, GPIO_FUNC_SPI);
+    gpio_set_function(PIN_SCK, GPIO_FUNC_SPI);
+    gpio_set_function(PIN_MOSI, GPIO_FUNC_SPI);
+
+    gpio_init(PIN_CS);                     // chip select is a GPIO
+    gpio_set_dir(PIN_CS, GPIO_OUT);
+    gpio_put(PIN_CS, 1);
+
+    while (true) {
+        uint16_t raw;
+        if (read_angle(&raw))
+            printf("%7.2f deg\n", raw * 360.0 / 16384.0);
+        else
+            printf("frame error\n");
+        sleep_ms(100);
+    }
+}
+```
+
+Chip select is a GPIO driven by hand. The RP2040's SPI block can drive a select pin itself, but what that pin does between back-to-back words depends on the mode, and this sensor needs CS to rise after every 16-bit frame because it executes a command on that rising edge.
+
+Parity in `read_angle()` catches a single flipped bit, and the error flag catches a line stuck high, which reads 0xFFFF. A line stuck low reads 0x0000, which passes both checks and looks like an angle of zero. Read the DIAAGC register at 0x3FFC once at start-up to close that gap. Its LF bit is 1 once the sensor has settled, so a healthy reply is never zero.
+
+The AS5047P can also act as an incremental encoder through its A, B and I pins. By default it produces 1,000 pulses per revolution. [How a quadrature encoder tells a motor's direction](/articles/quadrature-encoders/) shows how to count those pulses directly on the Pico.
