@@ -3,13 +3,14 @@ import { ArmWindow, BuildChecklist, EdgeNotify, LAB_DIAGRAM } from '@/mocks/Hard
 
 // `hardware`, features-2x2 on the page ground: four open cards (.card--open) with 336px panels on the lit
 // ground. Two rows do not fit one screen at 1440 (the h2 and four cards run past 708px), so the section
-// is two screens as two groups (.g2): the h2 and the first row, then the second row. The arm's window
-// is the group's one loop; the diagram holds still and plays on hover (data-dg-still). The checklist
-// and the notes start 72px down, lower only where the row has stretched the panel past their height,
-// so each is always cut by the panel's foot (24px or more, with the fade).
+// is two screens as two groups (.g2, and .g2m on a phone): the h2 and the first row, then the second row
+// (a card a row on a tablet and a phone). The arm's window is the group's one loop; the diagram holds
+// still and plays on hover (data-dg-still). Where the checklist and the notes start (--hw-ay-kit,
+// --hw-ay-edge) is set per width in page.css: whole and centred in the stretched panels from 1280,
+// 72px down and cut by the panel's foot below that.
 export function Hardware() {
   return (
-    <section className="section g2" id="hardware" aria-labelledby="hardware-h">
+    <section className="section g2 g2m" id="hardware" aria-labelledby="hardware-h">
       <div className="wrap">
         <div className="group">
           <div className="section-head">
@@ -40,7 +41,7 @@ export function Hardware() {
                 <div className="stage stage--fade-b">
                   <div
                     className="at-rise fit"
-                    style={vars({ '--fit-max': '340px', '--ax': 'max(24px, 50% - 170px)', '--ay': 'max(72px, 100% - 280px)', '--ay-sm': '24px' })}
+                    style={vars({ '--fit-max': '340px', '--ax': 'max(24px, 50% - 170px)', '--ay': 'var(--hw-ay-kit)', '--ay-sm': '24px' })}
                   >
                     <BuildChecklist />
                   </div>
@@ -57,7 +58,7 @@ export function Hardware() {
               <div className="stage stage--fade-b">
                 <div
                   className="at-rise fit"
-                  style={vars({ '--fit-max': '380px', '--ax': 'max(24px, 50% - 190px)', '--ay': 'max(72px, 100% - 320px)', '--ay-sm': '24px' })}
+                  style={vars({ '--fit-max': '380px', '--ax': 'max(24px, 50% - 190px)', '--ay': 'var(--hw-ay-edge)', '--ay-sm': '24px' })}
                 >
                   <EdgeNotify />
                 </div>

@@ -1,6 +1,7 @@
 // `statement`, the page's one statement on its own ground with the word-highlight moment, beside its one
 // picture: the client's mark (both discs and the red lens). The label, then a top-aligned grid: the
-// statement on 8 columns, the mark on the last 3 at the column's full width. The mark never moves.
+// statement on 8 columns, the mark on the last 3 at the column's full width (the last 4 on a tablet;
+// a phone leaves it out). The mark never moves.
 export function Statement() {
   return (
     <section className="section statement" id="statement" data-moment="word-highlight" aria-label="About Prokits">

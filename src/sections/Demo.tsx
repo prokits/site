@@ -4,7 +4,8 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 
-// `demo`, booking-form: the page's split, the words left and the form right on --g-alt. The fields are
+// `demo`, booking-form: the page's split, the words left and the form right on --g-alt (under 1024 the
+// split stacks and the form sits on the section's ground, page.css). The fields are
 // native and uncontrolled; system.js checks them on submit, writes each error under its field and the
 // count in the status line. No form address was given, so the form is a mailto: on .example (the skill's
 // stand-in) and no success line is ever shown.

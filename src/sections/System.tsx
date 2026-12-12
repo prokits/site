@@ -5,6 +5,8 @@ import { vars } from '@/lib/utils'
 // its scene.js header). The word "Robotics" steps into its place in the lab dashboard's title while
 // the dashboard's four panels lock together; then three layers ink in (the in-session numbers, the lab
 // in-charge's note, the platform's booking), and the screen steps aside for the heading and the rows.
+// The screen is the page's one [data-visual] frame: a drawn UI, which cards.md marks so it never counts
+// as a band (stacked full width on a tablet and a phone, it would otherwise read as one).
 const ROWS = [
   { name: 'Robotic arms', units: 6, inSession: 5, mark: true },
   { name: 'Development kits', units: 12, inSession: 9 },
@@ -34,7 +36,13 @@ export function System() {
         <p className="pl__word" aria-hidden="true">
           Robotics
         </p>
-        <div className="pl__ui dash" data-ui="" role="img" aria-label="The Prokits platform showing the lab dashboard.">
+        <div
+          className="pl__ui dash"
+          data-ui=""
+          data-visual=""
+          role="img"
+          aria-label="The Prokits platform showing the lab dashboard."
+        >
           <div className="pl__panel pl__bar">
             <span className="dash__brand">
               <MarkGlyph />
