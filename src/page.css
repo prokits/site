@@ -16,84 +16,47 @@ main .hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 60%, var
    inside the screen */
 @media (max-width: 359px) { header.nav:not(.is-open) .nav__actions .btn { padding-inline: 10px; } }
 
-/* ---------------------------------------------------------------- hero: the live lab view */
-/* light UI on the sage frame: the window's surface is the paper, lighter than the frame; the accent
-   is the page's red, for what is live */
-.hero__window .lab {
-  --fx-bg: color-mix(in oklab, var(--p-bg) 30%, white); --fx-surface: var(--p-surface);
-  --fx-ink: var(--p-ink); --fx-muted: var(--p-muted); --fx-accent: var(--p-accent); --fx-accent-ink: var(--p-accent-ink);
-  --ui-radius: 12px; width: 100%; overflow: hidden;
+/* ---------------------------------------------------------------- hero: the film */
+/* the reel takes the window's slot whole: no fade at its foot and no lit ground under it (the kit's
+   .hero__window fades a UI window into the page); the poster and the film fill it, cut to its shape */
+.hero--centred .hero__window.reel { -webkit-mask-image: none; mask-image: none; background: #17181a; isolation: isolate; }
+.reel > picture, .reel > video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reel > picture > img, .reel > video { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.reel > video { z-index: 1; }
+/* a shade under the caption, so its white reads on the bright clips too (the bench, the campus) */
+.reel::after { content: ""; position: absolute; z-index: 2; inset: auto 0 0; height: min(56%, 168px); background: linear-gradient(to top, rgb(0 0 0 / .62), rgb(0 0 0 / 0)); pointer-events: none; }
+/* the caption (which subject is on screen) over the rail of seven, one bar a clip */
+.reel__foot { position: absolute; z-index: 3; inset: auto var(--s-5) var(--s-5); display: grid; gap: 12px; color: #fff; }
+.reel__label { margin: 0; padding-right: 48px; font-size: 14px; line-height: 20px; font-weight: 500; }
+/* the rail: one 2px bar cut into seven by a mask (a 6px gap after each; HeroReel's GAP), and one fill */
+.reel__rail {
+  --seg: calc((100% - 36px) / 7); height: 2px; overflow: hidden; background: rgb(255 255 255 / .3);
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 var(--seg), transparent var(--seg) calc(var(--seg) + 6px));
+          mask-image: repeating-linear-gradient(to right, #000 0 var(--seg), transparent var(--seg) calc(var(--seg) + 6px));
 }
-.lab__bar { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 16px 0 14px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); }
-.lab__crumb { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--u-muted); white-space: nowrap; }
-.lab__crumb i { font-style: normal; }
-.lab__crumb b { font-weight: 500; color: var(--u-ink); }
-.lab__count { font-size: 12px; color: var(--u-muted); white-space: nowrap; }
-.lab__body { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 360px; }
-.lab__list { display: grid; align-content: start; gap: 2px; padding: 8px; border-right: 1px solid var(--u-line); }
-.lab__st { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 48px; padding: 0 10px 0 8px; border-radius: 8px; }
-.lab__st.is-sel { background: var(--u-fill-2); }
-.lab__id { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--u-fill-2); font-size: 12px; color: var(--u-text-2); }
-.lab__st.is-sel .lab__id { background: var(--u-ink); color: var(--u-bg); }
-.lab__who { display: grid; min-width: 0; line-height: 16px; }
-.lab__who b { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lab__who span { font-size: 12px; color: var(--u-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lab__state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--u-muted); white-space: nowrap; }
-.lab__state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--u-line-2); }
-.lab__state.is-live { color: var(--u-ink); }
-.lab__state.is-live::before { background: var(--u-accent); }
-.lab__main { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 18px 24px; }
-.lab__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.lab__title { font-size: 15px; font-weight: 500; line-height: 20px; }
-.lab__sub { font-size: 12px; line-height: 16px; color: var(--u-muted); }
-.lab__steps { display: grid; gap: 12px; }
-.lab__task { padding-bottom: 12px; border-bottom: 1px solid var(--u-line); font-size: 13px; font-weight: 500; }
-.lab__tele { padding: 8px 10px; border-radius: 8px; background: var(--u-fill); box-shadow: inset 0 0 0 1px var(--u-line); font-size: 12px; line-height: 18px; }
-.lab__result { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 18px; }
-.lab__blocks { display: inline-grid; grid-auto-flow: column; gap: 3px; flex: none; }
-.lab__blocks i { width: 9px; height: 9px; border-radius: 2px; background: var(--u-ink); }
-.lab__acts { display: flex; gap: 8px; }
-/* under the run, held still: the arm's six joints (each angle on a track centred on 0) and the task's
-   five steps (two done, the third the red one now, two to come) */
-.lab__block { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--u-line); }
-.lab__h { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--u-muted); }
-.lab__h-n { font-weight: 400; }
-.lab__joints { display: grid; gap: 6px; }
-.lab__joint { display: grid; grid-template-columns: 22px minmax(0, 1fr) 52px; align-items: center; gap: 12px; height: 18px; font-size: 12px; line-height: 16px; }
-.lab__jl { color: var(--u-text-2); }
-.lab__track { position: relative; height: 4px; border-radius: 2px; background: var(--u-fill-3); }
-.lab__track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--u-line-2); }
-.lab__track i { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); border-radius: 2px; background: var(--u-ink); }
-.lab__deg { text-align: right; color: var(--u-ink); }
-.lab__marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.lab__marks i { height: 6px; border-radius: 3px; background: var(--u-fill-3); }
-.lab__marks i.is-done { background: var(--u-ink); }
-.lab__marks i.is-now { background: var(--u-accent); }
-/* a tablet: the list keeps each station's kind and group; its state is the dot alone */
-@media (max-width: 1023px) {
-  .lab__body { grid-template-columns: 216px minmax(0, 1fr); }
-  .lab__main { padding: 16px 18px; }
-  .lab__state-t { display: none; }
-}
-/* a phone: the window less its list column (layout-v4.md, centred) */
+.reel__rail b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+/* the kit's pause disc (ui/base.css .loop-pause, as on the subjects diagram), level with the caption */
+button.loop-pause.reel__toggle { right: var(--s-5); bottom: calc(var(--s-5) + 8px); }
 @media (max-width: 639px) {
-  .lab__body { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .lab__list { display: none; }
-  .lab__count { display: none; }
-  .lab__main { padding: 14px 16px; gap: 12px; }
+  .reel__foot { inset: auto var(--s-4) var(--s-4); gap: 10px; }
+  .reel__label { font-size: 13px; line-height: 18px; }
+  button.loop-pause.reel__toggle { right: var(--s-4); bottom: calc(var(--s-4) + 6px); }
 }
 
-/* ---------------------------------------------------------------- statement: the client's mark beside it */
-/* the mark takes its column's full width at 1024 and up (span-3, about 302x536 at 1440), top-aligned
-   with the statement. On a tablet it stays beside the statement as on a desktop, the statement on
-   eight columns and the mark on the last four (208px at 768, 225 at 820): alone in a row under the
-   statement it would leave two thirds of that row empty (the row-gap check). A phone leaves it out. */
-.statement__mark { display: block; width: 100%; height: auto; max-width: none; }
+/* ---------------------------------------------------------------- statement: a photograph beside it */
+/* the photograph takes the last four columns at 1024 and up (about 411x513 at 1440), top-aligned with
+   the statement on seven, so one column stays clear between them. On a tablet the statement takes
+   eight columns and the photograph the last four. On a phone it runs under the statement at full width,
+   cropped square so the statement and the photograph share one screen. */
+.statement__photo { display: block; width: 100%; height: auto; max-width: none; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-lg); background: var(--p-surface); }
 @media (min-width: 640px) and (max-width: 1023px) {
   .statement__grid > .mo-wh__text { grid-column: 1 / span 8; }
-  .statement__grid > .statement__mark { grid-column: 9 / span 4; align-self: start; }
+  .statement__grid > .statement__photo { grid-column: 9 / span 4; align-self: start; }
 }
-@media (max-width: 639px) { .statement__grid > .statement__mark { display: none; } }
+@media (max-width: 639px) {
+  .statement__grid { row-gap: var(--s-6); }
+  .statement__photo { aspect-ratio: 1; object-position: 50% 60%; }
+}
 
 /* ---------------------------------------------------------------- system: the lab dashboard in the scene */
 .dash { --card: color-mix(in oklab, var(--p-bg) 30%, white); }

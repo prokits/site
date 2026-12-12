@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { Arrow } from '@/components/Arrow'
-import { LabView } from '@/mocks/LabView'
+import { HeroReel } from './HeroReel.tsx'
 
 // Hero, dealt `centred` (assets/layout/hero-centred.html) on the page's flat paper: the h1, the lead,
-// the two buttons, then the live lab view on the lit frame. No ground, no pill and no mark in the h1
-// (the client's call: the headline stands alone).
+// the two buttons, then the film of the seven subject areas (HeroReel) in the window's slot. No
+// ground, no pill and no mark in the h1 (the client's call: the headline stands alone).
 export function Hero() {
   return (
     <section className="hero hero--centred" data-enter="" aria-labelledby="hero-h">
@@ -27,15 +27,7 @@ export function Hero() {
               </Button>
             </div>
           </div>
-          <div
-            className="hero__window"
-            role="img"
-            aria-label="The Prokits platform showing a live lab view: a list of stations and the telemetry of one robotic arm."
-          >
-            <div className="ly-piece" aria-hidden="true">
-              <LabView />
-            </div>
-          </div>
+          <HeroReel />
         </div>
       </div>
     </section>
