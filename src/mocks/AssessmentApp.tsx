@@ -98,7 +98,7 @@ export function AssessmentDoc() {
           <span className="ui-chip ui-chip--plain">Results</span>
           <span className="ui-chip ui-chip--plain">Safety</span>
           <span className="ui-spacer" />
-          <span className="ui-btn ui-btn--sm">Mark as assessed</span>
+          <span className="ui-btn ui-btn--sm">Mark as Assessed</span>
         </div>
         <div className="ui-doc__text">
           Aim: move five blocks from the tray to the marked squares with the robotic arm, on a path we taught it.

@@ -15,7 +15,7 @@ export function Demo() {
       <div className="wrap">
         <div className="grid">
           <div className="span-5 stack-5">
-            <h2 id="demo-h">Book a demo</h2>
+            <h2 id="demo-h">Book a Demo</h2>
             <p className="t-lead">
               Tell us your institution and what you want to see. We write back to your work email to set a time.
             </p>
@@ -101,7 +101,7 @@ export function Demo() {
             </div>
             <div className="btn-row">
               <Button type="submit" variant="primary">
-                Book a demo
+                Book a Demo
               </Button>
             </div>
             <p className="form__status" role="status" data-form-status="" />

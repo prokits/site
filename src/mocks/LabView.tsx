@@ -109,7 +109,7 @@ export function LabView() {
               Placed 5 of 5 blocks. Run saved to Group B2&rsquo;s lab record.
             </div>
             <div className="lab__acts" data-step="">
-              <span className="ui-btn">Assess run</span>
+              <span className="ui-btn">Assess Run</span>
               <span className="ui-btn ui-btn--ghost">Replay</span>
             </div>
           </div>

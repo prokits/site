@@ -1,21 +1,20 @@
-/* Page CSS (starter.html's last <style>): only what sits inside a visual and the kit lacks, the one --p-h
-   of the card group, and the client's mark in the h1. Layout, type, spacing, grounds and buttons are
-   the kit's (public/assets). */
+/* Page CSS (starter.html's last <style>): only what sits inside a visual and the kit lacks, and the one
+   --p-h of the card group. Layout, type, spacing, grounds and buttons are the kit's (public/assets). */
 
 /* ---------------------------------------------------------------- the client's mark */
-/* the h1's mark is the client's own (both discs and the red lens), not the kit's drawn disc: it keeps
-   .ly-mark, so layout.js and motion.js treat it as the mark, and drops the drawn disc */
-.ly-mark.pk-mark { width: auto; height: .8em; aspect-ratio: 249 / 442; background: none; border-radius: 0; }
-/* the mark hangs left of the first line (its width and the gap after it taken back), so the headline's
-   words, not words plus mark, sit on the page's centre axis */
-.hero--centred h1 .ly-mark.pk-mark { margin-inline: calc(-.8em * 249 / 442 - .2em) .2em; }
-.ly-mark.pk-mark::before, .ly-mark.pk-mark::after { content: none; }
-.ly-mark.pk-mark > img { display: block; width: 100%; height: 100%; max-width: none; }
-/* a phone: the hero's pill is over half the column wide, so it takes the column's full width (on the
-   container's lines) with its words centred */
-@media (max-width: 639px) { .hero--centred .hero__c > .pill { justify-self: stretch; justify-content: center; } }
 /* the mark as a small brand glyph inside a UI mock */
 .pk-glyph { display: block; flex: none; width: auto; height: 14px; max-width: none; }
+
+/* ---------------------------------------------------------------- hero: the lead on the flat paper */
+/* the hero has no ground class, so its lead takes the reading grey a ground would give it (the ink
+   60/40 with the muted, 7:1 or more on the paper), not the caption grey */
+main .hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 60%, var(--muted)); }
+
+/* ---------------------------------------------------------------- nav: the bar at 320 */
+/* "Book a Demo" in Title Case is a few px wider than the sentence-case label the kit's bar was sized
+   for: on the narrowest phones the button gives that back from its padding, so the menu button stays
+   inside the screen */
+@media (max-width: 359px) { header.nav:not(.is-open) .nav__actions .btn { padding-inline: 10px; } }
 
 /* ---------------------------------------------------------------- hero: the live lab view */
 /* light UI on the sage frame: the window's surface is the paper, lighter than the frame; the accent
@@ -240,6 +239,11 @@
 .cal-band__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--u-accent); }
 .cal-band__name { font-weight: 500; }
 .cal-band__note { margin-left: auto; color: var(--u-muted); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- subjects: the band, flat */
+/* the page has no gradient grounds (the client's call): the band keeps its second tone, its spacing and
+   its tokens, and drops the kit's light corner, tinted corners and grain */
+#subjects.bg-band { background-image: none; }
 
 /* ---------------------------------------------------------------- subjects: the frame on a tablet */
 /* a tablet: the words and the diagram's frame at 5:4 run past one screen, so the frame is cut to what

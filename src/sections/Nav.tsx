@@ -99,7 +99,7 @@ export function Nav() {
         </nav>
         <div className="nav__actions">
           <Button asChild variant="primary">
-            <a href="#demo">Book a demo</a>
+            <a href="#demo">Book a Demo</a>
           </Button>
         </div>
         <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">

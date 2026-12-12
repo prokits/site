@@ -49,7 +49,7 @@ export function Closing() {
           </div>
           <Button asChild variant="primary" size="xl">
             <a href="#demo">
-              Book a demo
+              Book a Demo
               <Arrow />
             </a>
           </Button>
