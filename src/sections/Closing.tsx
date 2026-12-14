@@ -37,7 +37,6 @@ export function Closing({
         </div>
         <div className="footer-fine">
           <span>© 2026 Prokits</span>
-          <span>Film and photography via Pexels</span>
         </div>
       </div>
     </footer>
