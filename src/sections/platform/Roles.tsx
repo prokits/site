@@ -28,7 +28,7 @@ const ROLES: Role[] = [
     frag: <FacultySearch />,
   },
   {
-    title: 'Lab in-charge',
+    title: 'Lab In-Charge',
     text: 'See when a group checks in, a station goes offline or a gripper fails to close.',
     place: 'at-rise fit',
     style: vars({ '--fit-max': '380px', '--ax': 'max(24px, 50% - 190px)', '--ay': '24px', '--ay-sm': '24px' }),
@@ -43,7 +43,7 @@ const ROLES: Role[] = [
     frag: <StudentFiles />,
   },
   {
-    title: 'Deans and heads of department',
+    title: 'Deans and Heads of Department',
     text: 'Review weekly lab use and compare assessment results across sections.',
     place: 'at-right to-edge',
     style: vars({ '--ax': '32px', '--ay': '24px', '--ay-sm': '20px' }),
@@ -62,7 +62,7 @@ export function Roles() {
     >
       <div className="wrap">
         <div className="section-head">
-          <h2 id="roles-h">Prokits by role</h2>
+          <h2 id="roles-h">Prokits by Role</h2>
         </div>
         <div className="grid fill pf-roles">
           {ROLES.map((r) => (

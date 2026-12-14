@@ -22,7 +22,7 @@ QUALITY=80
 # The widths a photograph is also needed at, besides its own: the srcset of the page that shows it.
 sizes() {
   case $1 in
-    hw-arms | hw-kits | hw-edge | hw-lab) echo 800 360 ;;
+    hw-arms | hw-kits | hw-edge | hw-lab) echo 800 360 160 ;;
     ac-bootcamps) echo 1200 800 ;;
     pf-*) echo 600 ;;
     ac-* | hw-*) echo 1200 ;;

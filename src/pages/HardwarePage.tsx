@@ -23,7 +23,7 @@ export default function HardwarePage() {
         <With />
         <Questions />
       </main>
-      <Closing page="hardware" h2="See the equipment in use" line="Tell us which arm or kit you’d like to see in the demo." />
+      <Closing page="hardware" h2="See the Equipment in Use" line="Tell us which arm or kit you’d like to see in the demo." />
     </>
   )
 }

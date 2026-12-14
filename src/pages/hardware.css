@@ -1,36 +1,5 @@
-/* ---------------------------------------------------------------- hero: where the photograph is cut */
-/* Desktop: the photograph covers the first screen under the opaque header, so the header's bottom line
-   lies on whatever row of it reaches y = --nav. Cut at the top of the photograph (50% 0%), that row is
-   the arm's light grey cap, and the line vanished into it across the arm. 10% down the photograph is the
-   one band of dark backdrop between the cap and the elbow joint, so that row is put at the header's foot:
-   the offset is --nav less a tenth of the photograph's rendered height (cover: 2/3 of the width, or the
-   screen's height), held inside the slack cover leaves (0 to the screen less that height).
-   Tablet and phone (the kit sets the photograph under the header): the whole height of the photograph,
-   cut to its right, so the arm and the gripper are in the crop. */
-.hw-hero > .hero__bg {
-  --hw-h: max(100vw * 2 / 3, 100svh);
-  --ly-pos: 50% clamp(100svh - var(--hw-h), var(--nav) - 0.1 * var(--hw-h), 0px);
-  --ly-pos-phone: 100% 100%;
-}
-/* Tablet and phone: the words stand on the page ground under the photograph, so they take the page's
-   ink. layout.css gives them its colours with `.hero--photo[data-tone]` there, but its desktop rule for
-   white words, `.hero--photo[data-box="none"][data-tone="dark"]`, is the more specific and won: the h1
-   and the lead were white on the paper. Same tokens as layout.css's tablet rule, one step more specific */
-@media (max-width: 1023px) {
-  .hw-hero.hero--photo[data-box="none"][data-tone="dark"] {
-    color: var(--p-ink); --ink: var(--p-ink); --muted: var(--p-muted);
-    --line: color-mix(in oklab, var(--p-ink) 11%, transparent); --line-strong: color-mix(in oklab, var(--p-ink) 20%, transparent);
-  }
-}
-/* a tablet: at the kit's min(46svh, 56vw) the words ended 246px over the fold at 820x1180 and an empty
-   band of ground closed the first screen. The photograph takes what the words (about 360px: three h1
-   lines, the lead, the buttons) leave under it, at most 62svh and at least 160px */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .hw-hero.hero--photo { --photo: clamp(160px, 100svh - var(--nav) - var(--hgap) - var(--hpadb) - var(--bar) - 380px, 62svh); }
-}
-/* a phone: the h1's three lines, the lead's four and the two stacked buttons ran the first screen 17px
-   past the fold at 390x844; the photograph gives 24px back (330px tall there), so the hero is one screen */
-@media (max-width: 639px) { .hw-hero.hero--photo { --photo: calc(42svh - var(--s-5)); } }
+/* The opener's photograph: the arm stands at the right of the frame, so the cut keeps that side. */
+.hw-opener { --focus: 96% 50%; --focus-stacked: 88% 40%; }
 
 /* ---------------------------------------------------------------- with: the two tiles */
 /* the platform tile's lit panel is its picture area: it fills the 16:9 area with the area's corners,

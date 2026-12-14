@@ -1,44 +1,6 @@
 /* the mark as a small brand glyph inside a UI mock */
 .pk-glyph { display: block; flex: none; width: auto; height: 14px; max-width: none; }
 
-/* ---------------------------------------------------------------- hero: the lead on the flat paper */
-/* the hero has no ground class, so its lead takes the reading grey a ground would give it (the ink
-   60/40 with the muted, 7:1 or more on the paper), not the caption grey */
-main .hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 60%, var(--muted)); }
-
-/* ---------------------------------------------------------------- nav: the bar at 320 */
-/* "Book a Demo" in Title Case is a few px wider than the sentence-case label the kit's bar was sized
-   for: on the narrowest phones the button gives that back from its padding, so the menu button stays
-   inside the screen */
-@media (max-width: 359px) { header.nav:not(.is-open) .nav__actions .btn { padding-inline: 6px; font-size: 13px; } }
-
-/* ---------------------------------------------------------------- hero: the film */
-/* the reel takes the window's slot whole: no fade at its foot and no lit ground under it (the kit's
-   .hero__window fades a UI window into the page); the poster and the film fill it, cut to its shape */
-.hero--centred .hero__window.reel { -webkit-mask-image: none; mask-image: none; background: #17181a; isolation: isolate; }
-.reel > picture, .reel > video { position: absolute; inset: 0; width: 100%; height: 100%; }
-.reel > picture > img, .reel > video { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.reel > video { z-index: 1; }
-/* a shade under the caption, so its white reads on the bright clips too (the bench, the campus) */
-.reel::after { content: ""; position: absolute; z-index: 2; inset: auto 0 0; height: min(56%, 168px); background: linear-gradient(to top, rgb(0 0 0 / .62), rgb(0 0 0 / 0)); pointer-events: none; }
-/* the caption (which subject is on screen) over the rail of seven, one bar a clip */
-.reel__foot { position: absolute; z-index: 3; inset: auto var(--s-5) var(--s-5); display: grid; gap: 12px; color: #fff; }
-.reel__label { margin: 0; padding-right: 48px; font-size: 14px; line-height: 20px; font-weight: 500; }
-/* the rail: one 2px bar cut into seven by a mask (a 6px gap after each; HeroReel's GAP), and one fill */
-.reel__rail {
-  --seg: calc((100% - 36px) / 7); height: 2px; overflow: hidden; background: rgb(255 255 255 / .3);
-  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 var(--seg), transparent var(--seg) calc(var(--seg) + 6px));
-          mask-image: repeating-linear-gradient(to right, #000 0 var(--seg), transparent var(--seg) calc(var(--seg) + 6px));
-}
-.reel__rail b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
-/* the kit's pause disc (ui/base.css .loop-pause, as on the subjects diagram), level with the caption */
-button.loop-pause.reel__toggle { right: var(--s-5); bottom: calc(var(--s-5) + 8px); }
-@media (max-width: 639px) {
-  .reel__foot { inset: auto var(--s-4) var(--s-4); gap: 10px; }
-  .reel__label { font-size: 13px; line-height: 18px; }
-  button.loop-pause.reel__toggle { right: var(--s-4); bottom: calc(var(--s-4) + 6px); }
-}
-
 /* the arm's joints: the joint id in mono on a quiet tile, the angle in mono and a small bar */
 .ui-avatar.arm__j { --h: 60; font-size: 11px; font-weight: 500; background: var(--u-fill-2); color: var(--u-text-2); box-shadow: none; }
 .arm__bar { position: relative; display: inline-block; width: 56px; height: 4px; margin-left: 10px; vertical-align: middle; border-radius: 2px; background: var(--u-fill-3); overflow: hidden; }
@@ -74,28 +36,100 @@ button.loop-pause.reel__toggle { right: var(--s-5); bottom: calc(var(--s-5) + 8p
 }
 
 :root {
-  --charcoal: #18191b;
-  --quiet: #505052;
-  --divider: #dad8d6;
+  --p-bg: #fff; --p-surface: #f2f4f6; --p-ink: #111317; --p-muted: #555961;
+  --p-accent: #e8172b; --p-accent-ink: #fff; --p-action: #da1327; --p-action-ink: #fff;
+  --p-inv-bg: #111317; --p-inv-surface: #1e2024; --p-inv-ink: #fff; --p-inv-muted: #a1a4aa;
+  --p-inv-accent: var(--p-accent); --p-inv-accent-ink: #fff;
+  --p-inv-action: var(--p-action); --p-inv-action-ink: #fff;
+  --font-display: 'Mona Sans', system-ui, sans-serif;
+  --font-text: var(--font-display);
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --display-weight: 535;
+  --display-tracking: -.04em;
+  --display-tracking-xl: -.055em;
+  --display-stretch: 100%;
+  --ly-scale: 1;
+  --t-h2: clamp(36px, 4.1vw, 60px);
+  --quiet: #4e535c;
+  --divider: #dcdfe4;
   --breathing: clamp(64px, 7.5vw, 112px);
-  --p-action: #db1428;
+  --nav: 84px;
+  --gut: clamp(24px, 5.55vw, 88px);
+  --container: 1360px;
+  --film-bg: #080a0b;
 }
-header.nav { border-color: var(--line); }
+html[data-radius="soft"] { --r-sm: 7px; --r-md: 12px; --r-lg: 16px; }
+html[data-buttons="pill"] .btn { gap: 12px; font-weight: 545; letter-spacing: -.015em; }
+html[data-buttons="pill"] .btn:has(> svg)::after { display: none; }
+header.nav { border-color: var(--line); --logo-paper: 0; }
+/* The header over a dark section (data-nav-tone="dark", src/sections/Nav.tsx): clear at the top of the
+   page, a dark glass once the page moves. It turns back to paper while its own menu is open. */
+.nav .nav__logo { display: grid; }
+.nav .nav__logo img { grid-area: 1 / 1; }
+.nav .nav__logo img:first-child { opacity: calc(1 - var(--logo-paper)); }
+.nav .nav__logo img + img { opacity: var(--logo-paper); }
+header.nav[data-tone="dark"]:not(.is-open, :has(.nav__item:first-child:is(:hover, :focus-within))) {
+  --ink: #fff; --line: transparent; --line-strong: rgb(255 255 255 / .3); --logo-paper: 1;
+  background: transparent; color: #fff; border-color: transparent;
+}
+header.nav[data-tone="dark"][data-scrolled]:not(.is-open, :has(.nav__item:first-child:is(:hover, :focus-within))) {
+  background: rgb(8 10 11 / .74); border-color: rgb(255 255 255 / .09);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  header.nav { transition: background-color 260ms, border-color 260ms; }
+  .nav .nav__logo img { transition: opacity 200ms; }
+}
+:root[data-ground="sage"] {
+  --ground-bg: #e1e5eb; --ground-surface: #f0f2f5; --ground-ink: #23282f;
+  --ground-muted: #535862; --ground-accent: #545f70;
+}
+.nav .nav__logo { min-height: 44px; }
+.nav .nav__logo img { height: 29px; }
+.nav .nav__actions .btn { padding-inline: 21px; }
+.nav .nav__actions svg { stroke-width: 2; }
+.nav__link[aria-current="page"] { font-weight: 650; }
+.nav__link[aria-current="page"]::after { display: none; }
+.nav .nav__link::before { background: var(--p-accent); height: 1.5px; }
+@media (min-width: 1200px) {
+  .nav .nav__links { gap: clamp(8px, 1.1vw, 18px); }
+  .nav .nav__link { font-size: 16px; }
+}
+@media (max-width: 1023px) {
+  :root { --nav: 72px; }
+  .nav .nav__logo img { height: 25px; }
+}
+@media (max-width: 639px) {
+  :root { --nav: 68px; --gut: clamp(18px, 5.4vw, 26px); }
+  .nav .nav__logo img { height: 23px; }
+  html .nav:not(.is-open) .nav__actions .btn { gap: 6px; font-size: 14px; padding-inline: 14px; }
+  .nav .nav__toggle { border: none; }
+}
+@media (max-width: 359px) {
+  header.nav:not(.is-open) .nav__actions svg { display: none; }
+  .nav .nav__bar { gap: 4px; }
+}
 .nav .menu-photo { display: block; overflow: hidden; border-radius: var(--r-md); }
 .nav .menu-photo img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 @media (max-width: 1023px) {
-  .nav .menu-photo { display: none; }
-  .nav .menu-card { min-height: 44px; align-content: center; }
+  .nav.is-open .nav__menu .grid { row-gap: 4px; }
+  .nav.is-open .menu-card {
+    grid-template-columns: 48px 1fr; gap: 14px; align-items: center; min-height: 48px;
+  }
+  .nav .menu-photo { border-radius: 5px; }
+  .nav .menu-photo img { aspect-ratio: 1.45; }
+  .nav .menu-card .t-card { font-size: 16px; color: var(--quiet); }
+  .nav.is-open .nav__links { scroll-padding-bottom: 96px; }
 }
 @media (max-width: 639px) {
   html[data-buttons="pill"] .btn-row > .btn--secondary { text-decoration: none; }
 }
-main > section:is(.detail-list, .lab-preview, #questions, #with, #roles, #modules),
+main > section:is(.detail-list, #questions, #with, #roles, #modules),
 main.home > section.section {
   padding-block: var(--breathing); height: auto; min-height: 0;
   scroll-margin-top: var(--nav);
 }
-main > section:is(.detail-list, .lab-preview, #questions, #with, #roles, #modules) > .wrap,
+main > section:is(.detail-list, #questions, #with, #roles, #modules) > .wrap,
 main.home > section.section > .wrap { height: auto; }
 .home-lead, .demo-intro p { color: var(--quiet); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; text-wrap: pretty; }
 main :is(h2, h3) { letter-spacing: -.035em; hyphens: manual; }
@@ -105,16 +139,36 @@ main .home-heading {
   gap: 16px; margin-bottom: clamp(32px, 3.5vw, 52px);
 }
 
-/* A full lab session with room for the station selector and the current task. */
-.lab-preview { color: white; background: var(--charcoal); }
-.preview-heading {
-  display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter);
-  align-items: start; margin-bottom: clamp(28px, 3vw, 46px);
+/* The platform's title and its sample session share the first screen. */
+main > .hero.platform-intro {
+  --intro-gap: clamp(36px, 6svh, 76px);
+  --intro-height: min(100svh, 1130px);
+  height: auto; padding-block: calc(var(--nav) + var(--intro-gap)) var(--intro-gap);
 }
-.preview-heading h2 { color: white; max-width: 16ch; }
-.preview-heading .home-lead { color: #d2d2d2; max-width: 51ch; }
-.preview-heading .link { color: white; margin-top: 12px; }
-.lab-preview :focus-visible { outline-color: #ff5566; }
+main .hero.platform-intro > .wrap {
+  display: grid; grid-template-rows: auto 1fr; row-gap: clamp(30px, 5svh, 60px);
+  height: auto; min-height: calc(var(--intro-height) - var(--nav) - 2 * var(--intro-gap));
+}
+.platform-intro .hero-text {
+  display: grid; align-items: center; grid-template-columns: 1.3fr 1fr; gap: var(--gutter);
+}
+.platform-intro .hero-text > div { justify-self: end; max-width: 470px; }
+.platform-intro .hero-text p {
+  font-size: clamp(17px, 1.44vw, 21px); letter-spacing: -.016em; color: var(--quiet); line-height: 1.45;
+}
+main .hero.platform-intro h1, .ax-top h1 {
+  font-size: clamp(48px, 6.6vw, 102px); font-weight: 550; letter-spacing: -.056em; line-height: 1;
+}
+.platform-intro h1 { max-width: 9ch; }
+.platform-intro .platform-example { align-self: center; }
+@media (max-width: 760px) {
+  main > .hero.platform-intro { --intro-gap: 34px; }
+  .platform-intro .hero-text { grid-template-columns: 1fr; gap: 18px; }
+  .platform-intro .hero-text > div { justify-self: start; max-width: 52ch; }
+  main .hero.platform-intro h1, .ax-top h1 {
+    font-size: clamp(38px, 11.6vw, 66px); max-width: 14ch;
+  }
+}
 
 /* Detail pages */
 .detail-list ul { margin-top: 48px; }
@@ -131,6 +185,7 @@ main .home-heading {
 main > section#with > .wrap > .grid { flex: auto; }
 #with .tile p { font-size: 16px; }
 main > section#questions .grid { align-items: start; }
+#questions { background: var(--p-surface); }
 #questions .stack-5 { align-content: start; }
 #questions .stack-5 p { max-width: 44ch; color: var(--quiet); }
 .answers details { border-bottom: 1px solid var(--divider); }
@@ -146,9 +201,10 @@ main > section#questions .grid { align-items: start; }
 .answers summary:hover { color: var(--p-action); }
 
 /* Footer */
-.site-footer { background: var(--charcoal); color: #f9f7f6; }
+/* the page ends on the black it opens on */
+.site-footer { background: var(--film-bg); color: #f9f7f6; }
 .footer-demo, .footer-fine { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.footer-demo { padding-block: 72px; border-bottom: 1px solid #393a3c; }
+.footer-demo { padding-block: 72px; border-bottom: 1px solid rgb(255 255 255 / .16); }
 .footer-demo h2 { color: inherit; }
 .footer-demo p { margin-top: 14px; color: #cdcdd0; max-width: 55ch; }
 .footer-demo .btn { flex-shrink: 0; }
@@ -160,15 +216,14 @@ main > section#questions .grid { align-items: start; }
 .footer-map nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .to-top { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid #69696b; }
 .to-top:hover { background: #37373a; }
-.footer-fine { border-top: 1px solid #393a3c; color: #bababc; padding-block: 26px; font-size: var(--t-small); }
+.footer-fine { border-top: 1px solid rgb(255 255 255 / .16); color: #bababc; padding-block: 26px; font-size: var(--t-small); }
 
 @media (max-width: 1023px) {
   #questions .answers { margin-top: 24px; }
   .footer-map { grid-template-columns: 1.5fr 1fr 1fr auto; }
 }
 @media (max-width: 760px) {
-  .preview-heading, #lines ul, #programmes li { grid-template-columns: 1fr; gap: 22px; }
-  .preview-heading h2 { max-width: none; }
+  #lines ul, #programmes li { grid-template-columns: 1fr; gap: 22px; }
   #lines ul { row-gap: 42px; }
   #programmes img { aspect-ratio: 1.5; }
   .detail-list ul { margin-top: 32px; }

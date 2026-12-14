@@ -9,8 +9,8 @@ export function Reading() {
     <section className="section" id="reading" aria-labelledby="reading-h">
       <div className="wrap">
         <div className="home-heading">
-          <h2 id="reading-h">Engineering articles</h2>
-          <a className="link" href="/articles/">All articles</a>
+          <h2 id="reading-h">Engineering Articles</h2>
+          <a className="link" href="/articles/">All Articles</a>
         </div>
         <div className="reading-list">
           {published.map(article => (

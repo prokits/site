@@ -11,7 +11,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn's theme, mapped onto the page tokens (the :root block in index.html and system.css). --card,
+/* shadcn's theme, mapped onto the page tokens in page.css and system.css. --card,
    --muted and --accent are not redefined here: they are the kit's own tokens already, and shadcn's
    colour utilities read them through --color-card, --color-muted and --color-accent. */
 @theme inline {

@@ -2,28 +2,28 @@ type Line = { title: string; body: string; photo: string; pos: string; alt: stri
 
 const LINES: Line[] = [
   {
-    title: 'Preassembled robotic arms',
+    title: 'Preassembled Robotic Arms',
     body: 'Students start by programming the arm to grip a block, lift it and set it down on a target.',
     photo: 'hw-arms',
     pos: '50% 50%',
     alt: 'A black robot arm with a silver two-finger gripper against a black backdrop.',
   },
   {
-    title: 'Robotics development kits',
+    title: 'Robotics Development Kits',
     body: 'Students build a line-following robot, then adjust its sensors until it can follow the line around a bend.',
     photo: 'hw-kits',
     pos: '50% 50%',
     alt: 'Two hands assembling a small mechanism of perforated metal parts and green gears on a bench.',
   },
   {
-    title: 'Edge AI kits',
+    title: 'Edge AI Kits',
     body: 'The board runs the vision model locally. Students can point a camera at the same part under different lighting and compare the results.',
     photo: 'hw-edge',
     pos: '40% 50%',
     alt: 'A small microcontroller board leaning on a block of wood on a dark bench, a screwdriver behind it.',
   },
   {
-    title: 'Benches and lab equipment',
+    title: 'Benches and Lab Equipment',
     body: 'Prokits supplies benches, arms and kits for new labs and for departments replacing older equipment.',
     photo: 'hw-lab',
     pos: '60% 50%',
@@ -35,7 +35,7 @@ export function Lines() {
   return (
     <section className="section detail-list" id="lines" aria-labelledby="lines-h">
       <div className="wrap">
-        <h2 id="lines-h">Lab equipment</h2>
+        <h2 id="lines-h">Lab Equipment</h2>
         <ul>
           {LINES.map(({ photo, title, body, pos, alt }) => (
             <li id={photo} key={photo}>

@@ -122,7 +122,7 @@ export default function ArticlePage({ meta, Content }: { meta: ArticleMeta; Cont
           {more.length ? (
             <>
               <h2 className="ar-more__h" id="ar-more">
-                More articles
+                More Articles
               </h2>
               <ul className="alist" aria-labelledby="ar-more">
                 {more.map((a) => (

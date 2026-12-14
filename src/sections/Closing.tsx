@@ -7,7 +7,7 @@ type ClosingProps = { page: PageId; h2?: string; line?: string }
 
 export function Closing({
   page,
-  h2 = 'Planning a teaching lab?',
+  h2 = 'Planning a Teaching Lab?',
   line = 'Talk to us about the equipment and training your department needs.',
 }: ClosingProps) {
   return (

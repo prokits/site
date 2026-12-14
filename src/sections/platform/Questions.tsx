@@ -28,9 +28,9 @@ export function Questions() {
   return (
     <Faq
       id="questions"
-      h2="Platform questions"
+      h2="Platform Questions"
       line="Tell us how you run your practicals and which part you’d like to see in a demo."
-      linkLabel="Ask a question"
+      linkLabel="Ask a Question"
       linkHref={demoHref('platform')}
       items={ITEMS}
     />

@@ -28,6 +28,7 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/` and the articles' index 
 | `src/mocks/platform/` | The interactive session (`StationExplorer.tsx`) on Home and Platform, the five module screens and the role cards. `labDay.ts` holds the sample data |
 | `src/components/ui/` | shadcn components (button, input, label, select, textarea) |
 | `src/page.css`, `src/home.css` | Shared styles and home page styles, respectively |
+| `src/opener.css` | The dark first screen Home, Hardware and Academy share: the picture on the right, the headline beside it. The header's light-on-dark state over it is in `page.css`; a section opts in with `data-nav-tone="dark"` |
 | `presentation/1/index.html`, `src/presentation/` | The slide deck at `/presentation/1` (see [The presentation](#the-presentation)) |
 | `src/entry-server.tsx` | Renders each page to HTML for the prerender |
 | `scripts/prerender.mjs` | Writes the prerendered pages into `dist/`, each article with its own head |
@@ -52,7 +53,9 @@ Edit the section components in `src/sections/` and the closing invitations in `s
 
 ## The hero film
 
-The film under the headline is seven clips of 2.8 seconds, one for each subject area, in a 19.6 second loop. It plays muted, pauses when the hero is off screen or when the visitor presses pause, and stays on its poster for visitors who ask for reduced motion. `src/sections/HeroReel.tsx` holds it.
+The film beside the headline is seven clips of 2.8 seconds, one for each subject area, in a 19.6 second loop. It plays muted, pauses when the hero is off screen or when the visitor presses pause, and stays on its poster for visitors who ask for reduced motion or browse without scripts. The bars under it are its index: one for each clip, filled as the clip plays, and a click plays that subject from its first frame. `src/sections/HeroReel.tsx` holds the playback, `src/sections/Hero.tsx` the markup and `src/opener.css` the layout.
+
+The pages play the square cut (`hero-reel-square.mp4`, its AV1 copy and its poster) at every width: it fills the right of the first screen on a desktop and the top of it on a phone. The wide cut (`hero-reel.mp4`) is still written by the script, but no page loads it.
 
 The clips are stock footage from Pexels (`CREDITS.md`). Replace the wide and square MP4s in `public/media/`, each with a JPEG poster of its first frame (`hero-reel.jpg`, `hero-reel-square.jpg`), or re-cut them with the first command, which writes both. Then run the second command. It encodes the AV1 versions and turns the posters into WebP. It needs FFmpeg with `libsvtav1` and cwebp.
 
@@ -61,7 +64,7 @@ python3 scripts/build-reel.py path/to/sources   # the sources named <id>.mp4, as
 sh scripts/optimise-media.sh
 ```
 
-The browser uses AV1 when supported and falls back to the original MP4. An AV1 file is only re-encoded when it is older than its MP4; delete it to force a new one. If the clip length changes, update `SEGMENT` in `HeroReel.tsx`. The captions follow `TAGS` in `src/articles/meta.ts`, which also determines the order of the subjects, examples and diagrams.
+The browser uses AV1 when supported and falls back to the original MP4. An AV1 file is only re-encoded when it is older than its MP4; delete it to force a new one. If the clip length changes, update `SEGMENT` in `HeroReel.tsx`. The names in the index follow `TAGS` in `src/articles/meta.ts`, which also determines the order of the subjects, examples and diagrams.
 
 ## Photographs
 
