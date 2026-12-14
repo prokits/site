@@ -4,7 +4,6 @@ import { Nav } from './sections/Nav.tsx'
 import { Hero } from './sections/Hero.tsx'
 import { Hardware } from './sections/Hardware.tsx'
 import { Academy } from './sections/Academy.tsx'
-import { Platform } from './sections/Platform.tsx'
 import { Reading } from './sections/Reading.tsx'
 import { Subjects } from './sections/Subjects.tsx'
 import { Demo } from './sections/Demo.tsx'
@@ -22,7 +21,6 @@ export default function Page() {
         <Hero />
         <Hardware />
         <Academy />
-        <Platform />
         <Subjects />
         <Reading />
         <Demo />

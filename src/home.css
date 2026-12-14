@@ -180,7 +180,7 @@
 }
 
 @media (min-width: 1200px) {
-  main.home > section.section, main.home > #platform {
+  main.home > section.section {
     min-height: min(100svh, 920px); display: grid; align-items: center;
     padding-block: clamp(76px, 10svh, 96px);
   }

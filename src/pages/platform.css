@@ -5,7 +5,7 @@
    statement's size. Layout, type, spacing, grounds and buttons are the kit's (public/assets). */
 
 /* ---------------------------------------------------------------- one paper for every window */
-/* every drawn window of the platform stands on the same paper as the home page's (src/page.css #platform):
+/* every drawn window of the platform stands on the same paper:
    the page's pink paper lifted towards white, so the UI is one step off every ground it sits on */
 :root { --pf-paper: color-mix(in oklab, var(--p-bg) 30%, white); }
 .pf-collage, #session .pf-app, #modules .pf-screen, #roles .stage { --fx-bg: var(--pf-paper); --frag: var(--pf-paper); }
