@@ -23,7 +23,7 @@ export default function AcademyPage() {
       </main>
       <Closing
         page="academy"
-        h2="Plan your next practical"
+        h2="Plan Your Next Practical"
         line="Tell us what you want students to be able to do by the end of the course."
       />
     </>

@@ -7,13 +7,13 @@ export function With() {
   return (
     <Others
       id="with"
-      h2="Planning a robotics course"
+      h2="Planning a Robotics Course"
       line="Choose the equipment for your lab and a teaching format for your timetable."
       tiles={[
         {
           name: 'Hardware',
           line: 'Compare robotic arms, development kits and equipment for a full lab.',
-          linkLabel: 'Browse hardware',
+          linkLabel: 'Browse Hardware',
           href: '/hardware/',
           visual: (
             <img
@@ -30,7 +30,7 @@ export function With() {
         {
           name: 'Academy',
           line: 'Find workshops, semester courses and faculty training.',
-          linkLabel: 'View programmes',
+          linkLabel: 'View Programmes',
           href: '/academy/',
           visual: (
             <img

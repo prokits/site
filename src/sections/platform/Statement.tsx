@@ -17,7 +17,7 @@ export function Statement() {
     >
       <div className="wrap">
         <h2 className="mo-la__type" id="statement-h">
-          One platform for the lab
+          One Platform for the Lab
         </h2>
       </div>
     </section>

@@ -11,13 +11,13 @@ export function With() {
   return (
     <Others
       id="with"
-      h2="Teaching with Prokits hardware"
+      h2="Teaching with Prokits Hardware"
       line="Faculty can practise an exercise on the equipment before running it with a class."
       tiles={[
         {
           name: 'Platform',
           line: 'Check which stations are in use and where a group needs help.',
-          linkLabel: 'Explore the platform',
+          linkLabel: 'Explore the Platform',
           href: '/platform/',
           visual: (
             <div
@@ -39,7 +39,7 @@ export function With() {
         {
           name: 'Academy',
           line: 'Prepare to teach robotics or AI in a faculty development programme.',
-          linkLabel: 'View programmes',
+          linkLabel: 'View Programmes',
           href: '/academy/',
           visual: (
             <img

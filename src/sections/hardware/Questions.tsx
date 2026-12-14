@@ -28,9 +28,9 @@ export function Questions() {
   return (
     <Faq
       id="questions"
-      h2="Hardware questions"
+      h2="Hardware Questions"
       line="Tell us what your students will build and how many groups will share the lab."
-      linkLabel="Ask a question"
+      linkLabel="Ask a Question"
       linkHref={demoHref('hardware')}
       items={ITEMS}
     />

@@ -24,13 +24,13 @@ const TABS: Tab[] = [
     screen: <CourseworkScreen />,
   },
   {
-    label: 'Lab bookings',
+    label: 'Lab Bookings',
     text: 'Book the lab by section. The daily schedule shows who has finished and which class is using the room now.',
     alt: 'Section B has the third booking of the day in the robotics lab.',
     screen: <BookingScreen />,
   },
   {
-    label: 'Hardware monitoring',
+    label: 'Hardware Monitoring',
     text: 'Station 03 needs attention. Its gripper didn’t close, so the lab in-charge knows which group to help and what to check.',
     alt: 'The gripper on the robotic arm at Station 03 failed to close.',
     screen: <HardwareScreen />,
@@ -42,7 +42,7 @@ const TABS: Tab[] = [
     screen: <AssessmentScreen />,
   },
   {
-    label: 'Department reports',
+    label: 'Department Reports',
     text: 'Check how often classes used the lab this term, which stations needed attention and how many reports still need marking.',
     alt: 'Sessions are on schedule. One station needs attention and three reports await assessment.',
     screen: <ReportScreen />,
@@ -56,7 +56,7 @@ export function Modules() {
         <div className="grid fill pf-tour">
           <div className="span-5 pf-tour__text">
             <div className="section-head">
-              <h2 id="modules-h">From the brief to the lab report</h2>
+              <h2 id="modules-h">From the Brief to the Lab Report</h2>
             </div>
             <div className="tabs" role="tablist" aria-label="Platform modules">
               {TABS.map((t, i) => (

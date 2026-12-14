@@ -19,7 +19,7 @@ export function Lab() {
       />
       <div className="wrap">
         <div className="lab-plan">
-          <h2 id="lab-h">Lab station calculator</h2>
+          <h2 id="lab-h">Lab Station Calculator</h2>
           <p>Use your largest class. Each group gets one station so everyone can work at the same time.</p>
           <div className="lab-inputs">
             <label>Class size
@@ -37,7 +37,7 @@ export function Lab() {
             </output>
             {plan && (
               <a className="link" href={`/?interest=hardware&students=${plan.students}&group=${plan.group}#demo`}>
-                Include in demo request
+                Include in Demo Request
               </a>
             )}
           </div>

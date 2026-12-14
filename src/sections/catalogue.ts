@@ -8,3 +8,7 @@ export const equipment = [
 export function productHref(id: string) {
   return `/hardware/#hw-${id}`
 }
+
+export function productThumbnails(id: string) {
+  return `/media/hw-${id}-160.webp 160w, /media/hw-${id}-360.webp 360w, /media/hw-${id}-800.webp 800w`
+}

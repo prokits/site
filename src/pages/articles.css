@@ -19,10 +19,10 @@ main.ax { padding-bottom: 80px; }
 @media (max-width: 639px) { .ax-top { padding-top: calc(var(--nav) + 48px); } }
 
 /* ---------------------------------------------------------------- the featured article */
-.ax-feat { margin-top: 56px; }
+.ax-feat { margin-top: clamp(32px, 4.2vw, 64px); }
 .feat { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); color: var(--ink); }
 .feat__cover { grid-column: 1 / span 7; align-self: start; aspect-ratio: 3 / 2; border-radius: var(--r-lg); }
-.feat__words { grid-column: 8 / span 5; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-width: 0; }
+.feat__words { grid-column: 8 / span 5; padding-left: clamp(8px, 2.4vw, 44px); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-width: 0; }
 .feat__title {
   margin-top: var(--s-3); font-size: clamp(28px, 1.14vw + 23.5px, 40px); line-height: 1.1; font-weight: 500;
   letter-spacing: -0.03em; text-wrap: balance;
@@ -37,7 +37,7 @@ main.ax { padding-bottom: 80px; }
 @media (max-width: 1023px) {
   .feat__cover, .feat__words { grid-column: 1 / -1; }
   .feat__cover { aspect-ratio: 16 / 10; }
-  .feat__words { margin-top: 20px; }
+  .feat__words { margin-top: 20px; padding-left: 0; }
 }
 
 /* ---------------------------------------------------------------- the list */

@@ -1,12 +1,12 @@
 import type { PageId } from './site.ts'
 
 const SHARED = ['/assets/system.js', '/assets/motion/motion.js']
-const PRODUCT = [...SHARED, '/assets/layout/layout.js', '/assets/moments/moments.js']
+const PRODUCT = [...SHARED, '/assets/layout/layout.js']
 const KIT: Record<PageId, string[]> = {
   home: PRODUCT,
   hardware: PRODUCT,
   academy: PRODUCT,
-  platform: PRODUCT,
+  platform: [...PRODUCT, '/assets/moments/moments.js'],
   articles: SHARED,
 }
 

@@ -2,11 +2,9 @@
 // Runs after `vite build` (the client, every page, into dist) and `vite build --ssr` (the SSR entry,
 // into dist-ssr).
 //
-// Each page's head is its own source HTML's, byte for byte (Vite minifies inline <style>, and the :root
-// block stays exactly as start.mjs printed it), with only the entry script swapped for the tags Vite
-// built for that page. React hydrates document.body itself, so the body holds exactly what
-// renderToString printed: no whitespace text between or after its nodes (comments are fine: hydration
-// skips them). The image preloads React's server renderer puts first go to the head, where they belong.
+// Each page keeps the head Vite built for it. React hydrates document.body itself, so the body holds
+// exactly what renderToString printed, with no whitespace text between or after its nodes (comments
+// are fine, hydration skips them). Move the server renderer's image preloads to the head.
 //
 // The articles: the index (articles/index.html) like the four, and one page an article the build
 // publishes (src/entry-server.tsx articlePages: drafts are left out), all written from one template,

@@ -1,6 +1,7 @@
 import './index.css'
 import './page.css'
 import './home.css'
+import './opener.css'
 import { mount } from './mount.tsx'
 import Page from './Page.tsx'
 

@@ -9,7 +9,7 @@ import { vars } from '@/lib/utils'
 import { Closing } from '@/sections/Closing.tsx'
 import { Nav } from '@/sections/Nav.tsx'
 
-// /articles/ (.taste-skill/plan-articles.md, "The index"): the h1 and the lead, the featured article
+// The index opens with its title and a featured article
 // (the first of the sorted list: the one marked `featured`, else the newest), then the rest as rows.
 // The kit sizes every main > section to whole screens, so the blocks here are plain <div>s with their
 // own padding (src/pages/articles.css). With no article at all the page is the top block alone.
@@ -39,7 +39,7 @@ export default function ArticlesPage() {
         {rest.length ? (
           <div className="wrap ax-list">
             <h2 className="ax-list__h" id="ax-more">
-              More articles
+              More Articles
             </h2>
             <ul className="alist" aria-labelledby="ax-more">
               {rest.map((a, i) => (
@@ -87,7 +87,7 @@ function Featured({ meta, named }: { meta: ArticleMeta; named: boolean }) {
             {meta.draft ? ' · Draft' : null}
           </p>
           <span className="feat__go" id="feat-go">
-            <span className="feat__label">Read article</span>
+            <span className="feat__label">Read Article</span>
             <Arrow />
           </span>
         </div>
