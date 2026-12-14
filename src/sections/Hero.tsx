@@ -12,7 +12,7 @@ export function Hero() {
       <div className="wrap">
         <div className="hero-text">
           <div className="hero__c">
-            <h1 id="hero-h">Robotics and AI labs for colleges</h1>
+            <h1 id="hero-h">Robotics and AI Labs for Colleges</h1>
             <p className="hero__lead">
               We supply robotic arms and development kits, train faculty and provide software to manage the lab.
             </p>

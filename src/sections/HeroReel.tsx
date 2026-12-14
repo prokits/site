@@ -1,4 +1,5 @@
-import { TAGS as SUBJECTS } from '@/articles/meta'
+import { TAGS } from '@/articles/meta'
+import { titleCase } from '@/lib/utils'
 import { useEffect, useRef } from 'react'
 
 // The hero's film: seven clips of 2.8 s, one per subject area and in the brief's order, cut into one
@@ -11,6 +12,7 @@ import { useEffect, useRef } from 'react'
 // motion (the film then waits for the play button). Script picks the file, starts the film, pauses it
 // while the hero is off screen, and moves the caption and the rail with the picture, frame by frame.
 // The rail is one bar cut into seven by a mask (page.css), with one fill that runs to the playhead.
+const SUBJECTS = TAGS.map(titleCase)
 const SEGMENT = 2.8
 const GAP = 6
 

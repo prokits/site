@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
+import { titleCase } from '@/lib/utils'
 import { equipment, productHref } from './catalogue'
 
 export function Hardware() {
@@ -6,8 +7,8 @@ export function Hardware() {
     <section className="section" id="hardware" aria-labelledby="hardware-h">
       <div className="wrap">
         <div className="home-heading">
-          <h2 id="hardware-h">Lab hardware</h2>
-          <a className="link" href="/hardware/">View all hardware</a>
+          <h2 id="hardware-h">Lab Hardware</h2>
+          <a className="link" href="/hardware/">View All Hardware</a>
         </div>
         <div className="catalogue">
           {equipment.map(({ id, title, description }, i) => (
@@ -18,7 +19,7 @@ export function Hardware() {
                   sizes={i ? '(max-width: 639px) 28vw, 180px' : '(max-width: 850px) 100vw, 50vw'} />
               </div>
               <div className="product__title">
-                <h3>{title}</h3>
+                <h3>{titleCase(title)}</h3>
                 <p>{description}</p>
               </div>
               <ArrowUpRight aria-hidden="true" strokeWidth={1.65} />
