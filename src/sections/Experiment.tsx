@@ -29,7 +29,7 @@ function Classifier() {
     {[[146,114],[118,148],[178,154],[149,179],[203,193],[259,206],[189,218],[116,205]].map(([x,y]) =>
       <circle key={x} cx={x} cy={y} r="9" fill={paper} />)}
     {[[233,54],[292,102],[335,83],[365,175],[343,132],[383,101],[304,40],[268,75],[383,48]].map(([x,y]) =>
-      <rect key={x} x={x} y={y} width={17} height={17} fill={red} stroke={red} />)}
+      <rect key={`${x}-${y}`} x={x} y={y} width={17} height={17} fill={red} stroke={red} />)}
     <text x="80" y="263">Round</text><text x="350" y="263">Angular</text>
   </>
 }

@@ -1,10 +1,31 @@
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import { articles } from './scripts/articles/plugin.ts'
 
 const page = (file: string) => path.resolve(import.meta.dirname, file)
+
+// The presentations, /presentation/<n>/ (presentation/<n>/index.html, src/entries/presentation-<n>.tsx):
+// rendered in the browser only, so they are build inputs but not in the prerender. A static host sends
+// /presentation/1 on to /presentation/1/ by itself; this does the same in `pnpm dev` and `pnpm preview`.
+function presentationSlash(): Plugin {
+  const redirect: Connect.NextHandleFunction = (req, res, next) => {
+    const [pathname, query] = (req.url ?? '').split('?')
+    if (/^\/presentation\/\d+$/.test(pathname)) {
+      res.statusCode = 301
+      res.setHeader('Location', `${pathname}/${query ? `?${query}` : ''}`)
+      res.end()
+      return
+    }
+    next()
+  }
+  return {
+    name: 'presentation-slash',
+    configureServer(server) { server.middlewares.use(redirect) },
+    configurePreviewServer(server) { server.middlewares.use(redirect) },
+  }
+}
 
 // https://vite.dev/config/
 // The kit lives as plain files in public/assets (copied byte for byte from the skill) and is never
@@ -20,7 +41,7 @@ const page = (file: string) => path.resolve(import.meta.dirname, file)
 // article's body is its own chunk (the manifest tells the prerender which, to preload it). The react
 // plugin takes .mdx too, so an edit to an article's body updates the page in place in dev.
 export default defineConfig({
-  plugins: [articles(), react({ include: /\.(mdx|[jt]sx?)$/ }), tailwindcss()],
+  plugins: [presentationSlash(), articles(), react({ include: /\.(mdx|[jt]sx?)$/ }), tailwindcss()],
   appType: 'mpa',
   resolve: {
     alias: {
@@ -39,6 +60,7 @@ export default defineConfig({
         platform: page('platform/index.html'),
         articles: page('articles/index.html'),
         article: page('articles/_article.html'),
+        'presentation-1': page('presentation/1/index.html'),
       },
     },
   },

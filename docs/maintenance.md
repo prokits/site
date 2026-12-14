@@ -28,6 +28,7 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/` and the articles' index 
 | `src/mocks/platform/` | The interactive session (`StationExplorer.tsx`) on Home and Platform, the five module screens and the role cards. `labDay.ts` holds the sample data |
 | `src/components/ui/` | shadcn components (button, input, label, select, textarea) |
 | `src/page.css`, `src/home.css` | Shared styles and home page styles, respectively |
+| `presentation/1/index.html`, `src/presentation/` | The slide deck at `/presentation/1` (see [The presentation](#the-presentation)) |
 | `src/entry-server.tsx` | Renders each page to HTML for the prerender |
 | `scripts/prerender.mjs` | Writes the prerendered pages into `dist/`, each article with its own head |
 | `public/assets/` | The design kit: layout, type, motion, UI fragments, diagrams, moments, scenes. Loaded as plain files, never bundled. Do not edit |
@@ -65,6 +66,23 @@ The browser uses AV1 when supported and falls back to the original MP4. An AV1 f
 ## Photographs
 
 The pages load WebP. To replace a photograph, save the new one as a JPEG or PNG in `public/media/` under the same name (`hw-hero.jpg` replaces `hw-hero.webp`) and run `sh scripts/optimise-media.sh`. It writes the full-size WebP and the smaller copies the pages ask for, then deletes the JPEG or PNG, so keep the original somewhere else. A new photograph also needs its widths in `sizes()` in the script and a `srcSet` in its component. Article covers are the exception: their JPEG stays as the share image (`content/articles/README.md`).
+
+## The presentation
+
+`/presentation/1` is a slide deck for demo calls: 21 slides (19, then two appendix slides), rendered in the browser only (it is not prerendered). Its head is `presentation/1/index.html` and its entry is `src/entries/presentation-1.tsx`.
+
+- **The slides** are in `src/presentation/decks/one/slides.tsx`, one object a slide, in order. To change a word, change it there. Each slide has a title (used in its screen-reader label and the overview), a ground (`paper`, `surface` or `dark`), the mono label at its top left, the source line for any figure it cites, and its copy set in a template. A long source line wraps to two lines and the slide's body gives up the room.
+- **The sources** on slide 20 come from `SOURCES` at the top of `slides.tsx`, one row a figure. The slide splits them into two columns of six and holds fourteen rows at most.
+- **The photo credits** on slide 21 come from `PHOTOS`, just below, one row a photograph, each linked to its page on Wikimedia Commons. The licences ask for this credit wherever the deck is shown, so the slide stays in every copy and PDF. A new photograph needs a row there and in `CREDITS.md`.
+- **The speaker notes** are each slide's `notes`, one paragraph an entry. They only appear in the presenter view.
+- **The photographs** are listed in `src/presentation/decks/one/images.ts`. Change a `src` there and every slide, thumbnail and presenter view follows. The photographs of people are open-licence stand-ins from Wikimedia Commons, in `public/media/deck/`, cropped so that no face can be recognised; the hardware ones are the site's own. Replace them with photographs of real sessions when there are some.
+- **The engine** is in `src/presentation/`: the stage, keys, overview, presenter view, templates, charts and `deck.css`. A second deck is a new folder under `decks/`, a new entry and HTML file like deck 1's, and one more `input` in `vite.config.ts`.
+
+**Keys.** Next is → ↓ Space Page Down or Enter. Previous is ← ↑ Page Up or Shift Space. Home and End go to the first and last slides. Type a number and press Enter to jump to that slide. G or Esc opens the overview. P opens the presenter view in a new window: the current slide with the next one under it on the left, the notes down the right (they scroll if they run long), and a clock and a timer in the bar at the bottom. The two windows stay on the same slide, and either can drive. F is fullscreen and ? lists the keys. Clickers send Page Up and Page Down. On a touch screen, swipe left or right. On a phone held upright the deck becomes a page that scrolls.
+
+**PDF.** Open the deck in Chrome, press Cmd+P, choose Save as PDF and turn on Background graphics. Every slide prints as one 1920 by 1080 page.
+
+**Visibility.** The deck is unlisted, not protected. Nothing on the site links to it, and it asks search engines not to index it (`noindex, nofollow`). Anyone who has the address can still open it.
 
 ## Before it goes live
 
