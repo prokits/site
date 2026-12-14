@@ -15,17 +15,7 @@
 /* ================================================================ the index */
 main.ax { padding-bottom: 80px; }
 
-/* the h1 in columns 1-6, the lead in 8-12 with its last line on the h1's baseline */
-.ax-top {
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: last baseline;
-  padding-top: calc(var(--nav) + 72px);
-}
-.ax-top > h1 { grid-column: 1 / span 6; }
-.ax-top__lead { grid-column: 8 / span 5; font-size: var(--t-lead); line-height: 1.5; color: var(--read); }
-@media (max-width: 1023px) {
-  .ax-top > h1, .ax-top__lead { grid-column: 1 / -1; }
-  .ax-top__lead { margin-top: var(--s-4); max-width: 60ch; }
-}
+.ax-top { padding-top: calc(var(--nav) + 72px); }
 @media (max-width: 639px) { .ax-top { padding-top: calc(var(--nav) + 48px); } }
 
 /* ---------------------------------------------------------------- the featured article */

@@ -30,12 +30,9 @@ export default function ArticlesPage() {
           <h1 data-rise="" style={vars({ '--i': 0 })}>
             Articles
           </h1>
-          <p className="ax-top__lead" data-rise="" style={vars({ '--i': 1 })}>
-            Follow a signal from the sensor on a motor shaft to the code that stops a robot joint at 20°.
-          </p>
         </div>
         {lead ? (
-          <div className="wrap ax-feat" data-rise="" style={vars({ '--i': 2 })}>
+          <div className="wrap ax-feat" data-rise="" style={vars({ '--i': 1 })}>
             <Featured meta={lead} named={named(lead.slug)} />
           </div>
         ) : null}
