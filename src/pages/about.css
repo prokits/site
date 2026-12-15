@@ -1,0 +1,207 @@
+/* /about/ (src/pages/AboutPage.tsx, src/sections/about/). The first screen is the shared opener
+   (src/opener.css); the section rhythm and heads are in company.css. In order: the figures at the
+   opener's foot, the statement, the three reasons, the industry table on the surface, the eight-week
+   ruler and the pointer to Careers. */
+
+/* ---------------------------------------------------------------- the opener */
+/* the photograph's hands and board sit left of centre; keep them in the visible part */
+.ab-opener { --focus: 38% 50%; --focus-stacked: 34% 46%; }
+
+/* the four figures, each over a hairline as the film's index is on Home. On load a white fill runs
+   along the four in turn, the way the film's index fills, then they rest white */
+.ab-facts {
+  position: relative; margin: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(16px, 2.2vw, 34px);
+  padding-bottom: clamp(24px, 4svh, 40px);
+}
+.ab-facts dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.ab-facts__bar { flex: 0 0 100%; display: block; height: 2px; margin-bottom: clamp(14px, 2.2svh, 20px); border-radius: 1px; overflow: hidden; background: rgb(255 255 255 / .22); }
+.ab-facts__bar b { display: block; height: 100%; background: #fff; transform-origin: 0 50%; }
+.ab-facts__figure {
+  font-family: var(--font-display); font-size: clamp(28px, min(2.6vw, 4.6svh), 42px); font-weight: 520; line-height: 1;
+  letter-spacing: -.04em; color: #fff; font-variant-numeric: tabular-nums;
+}
+.ab-facts__label { font-size: 14px; line-height: 1.35; color: rgb(255 255 255 / .62); text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ab-fill { from { transform: scaleX(0); } }
+  html.m-enter:not([data-motion="off"]) .ab-facts > div .ab-facts__bar b { animation: ab-fill 900ms cubic-bezier(.65, 0, .35, 1) backwards; }
+  html.m-enter:not([data-motion="off"]) .ab-facts > div:nth-child(1) .ab-facts__bar b { animation-delay: 700ms; }
+  html.m-enter:not([data-motion="off"]) .ab-facts > div:nth-child(2) .ab-facts__bar b { animation-delay: 940ms; }
+  html.m-enter:not([data-motion="off"]) .ab-facts > div:nth-child(3) .ab-facts__bar b { animation-delay: 1180ms; }
+  html.m-enter:not([data-motion="off"]) .ab-facts > div:nth-child(4) .ab-facts__bar b { animation-delay: 1420ms; }
+}
+@media (max-width: 760px), (max-width: 1050px) and (orientation: portrait) {
+  /* the opener sets its title on one line per <br>; "We Work with Robots" is wider than a phone or a
+     portrait tablet at the size the opener uses there, so let it wrap and balance the lines instead */
+  .opener.ab-opener h1 { white-space: normal; text-wrap: balance; }
+  .opener.ab-opener h1 br { display: none; }
+  .ab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+  .ab-facts dd { flex-direction: column; align-items: flex-start; row-gap: 6px; }
+  .ab-facts__figure { font-size: 30px; }
+}
+@media (min-width: 761px) and (max-height: 620px) { .ab-facts__label { font-size: 13px; } }
+
+/* ---------------------------------------------------------------- the statement */
+/* a quiet label in columns 1-3, the statement from column 4 in large type: its first sentence in ink,
+   the rest in a grey that still reads at 3.7:1 (large type needs 3) */
+main.co.ab > section.ab-statement { padding-bottom: 0; }
+.ab-statement .grid { row-gap: 18px; }
+.ab-statement__k {
+  grid-column: 1 / span 3; padding-top: .55em;
+  font-family: var(--font-text); font-size: var(--t-label); font-weight: 500; line-height: 1.4; letter-spacing: .01em; color: var(--muted);
+}
+.ab-statement__p {
+  grid-column: 4 / -1; max-width: 25em;
+  font-family: var(--font-display); font-size: clamp(27px, 3.05vw, 48px); font-weight: 500; line-height: 1.16;
+  letter-spacing: -.036em; color: var(--ink); text-wrap: pretty;
+}
+.ab-statement__p span { color: #80858d; }
+@media (max-width: 1023px) { .ab-statement__k, .ab-statement__p { grid-column: 1 / -1; } .ab-statement__k { padding-top: 0; } }
+@media (max-width: 639px) { .ab-statement__p { font-size: 23px; line-height: 1.22; letter-spacing: -.03em; } }
+
+/* ---------------------------------------------------------------- the three reasons */
+/* a row: its number in column 1, the problem in 2-5, a drawn arrow across 6-7, the answer in 8-12 */
+.ab-reasons__list { border-bottom: 1px solid var(--divider); }
+.ab-reason {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start;
+  padding-block: clamp(28px, 3.1vw, 46px); border-top: 1px solid var(--divider);
+}
+.ab-reason__n { grid-column: 1; padding-top: .5em; }
+.ab-reason__problem { grid-column: 2 / span 4; }
+.ab-reason__problem h3 { font-size: clamp(22px, 1.85vw, 29px); line-height: 1.18; letter-spacing: -.032em; }
+.ab-reason__problem p { margin-top: 10px; max-width: 34ch; font-size: 17px; line-height: 1.5; color: var(--quiet); }
+/* the arrow: a hairline with a drawn head, from the problem's title to the answer's */
+/* the arrow between a problem and its answer: a hairline that runs into a drawn head. The line and the
+   head's own stem sit on the same pixel row (the middle of a 9px box), so the two always meet */
+.ab-reason__to { grid-column: 6 / span 2; display: flex; align-items: center; height: 9px; margin-top: calc(1.05em - 4px); margin-right: 14px; color: #b8bcc3; }
+.ab-reason__to::before { content: ""; flex: 1; height: 1px; background: currentColor; }
+.ab-reason__to svg { flex: none; width: 9px; height: 9px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.ab-reason__answer { grid-column: 8 / -1; }
+.ab-reason__part {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 30px;
+  font-size: 14px; font-weight: 600; letter-spacing: .005em; color: var(--p-action);
+}
+.ab-reason__part:focus-visible { outline-offset: 3px; }
+.ab-reason__answer p { margin-top: 6px; max-width: 32ch; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.42; letter-spacing: -.016em; color: var(--ink); text-wrap: pretty; }
+@media (max-width: 1023px) {
+  .ab-reason__problem { grid-column: 2 / span 5; }
+  .ab-reason__to { display: none; }
+  .ab-reason__answer { grid-column: 7 / -1; padding-left: 20px; border-left: 2px solid var(--p-accent); }
+}
+@media (max-width: 760px) {
+  .ab-reason { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .ab-reason > * { grid-column: 1 / -1; }
+  .ab-reason__n { padding-top: 0; }
+  .ab-reason__answer { margin-top: 6px; padding-left: 16px; }
+}
+
+/* ---------------------------------------------------------------- each practical starts from a job */
+/* the table on the surface: the factory's line in the quiet grey, the lab's in ink after a red arrow */
+.ab-jobs { background: var(--p-surface); }
+.ab-jobs__table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ab-jobs__table th {
+  padding: 0 var(--gutter) 14px 0; text-align: left; vertical-align: bottom;
+  font-size: var(--t-label); font-weight: 500; line-height: 1.4; letter-spacing: .01em; color: var(--muted);
+  border-bottom: 1px solid #c9cdd3;
+}
+.ab-jobs__table th:first-child { width: 44%; }
+.ab-jobs__table td {
+  padding: clamp(18px, 1.9vw, 26px) var(--gutter) clamp(18px, 1.9vw, 26px) 0; vertical-align: top;
+  border-bottom: 1px solid #dadde2;
+  font-size: clamp(17px, 1.45vw, 21px); line-height: 1.4; letter-spacing: -.012em; text-wrap: pretty;
+}
+.ab-jobs__table td:first-child { color: var(--quiet); }
+.ab-jobs__table td:last-child { position: relative; padding-left: 34px; padding-right: 0; color: var(--ink); }
+.ab-jobs__to {
+  position: absolute; left: 0; top: calc(clamp(18px, 1.9vw, 26px) + .7em - 7px); width: 14px; height: 14px;
+  fill: none; stroke: var(--p-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+@media (max-width: 639px) {
+  .ab-jobs__table, .ab-jobs__table tbody, .ab-jobs__table tr, .ab-jobs__table td { display: block; }
+  .ab-jobs__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ab-jobs__table tr { padding-block: 18px; border-top: 1px solid #dadde2; }
+  .ab-jobs__table tr:last-child { border-bottom: 1px solid #dadde2; }
+  .ab-jobs__table td { padding: 0; border: 0; }
+  .ab-jobs__table td:first-child { font-size: 15px; }
+  .ab-jobs__table td:last-child { margin-top: 8px; padding-left: 26px; font-size: 18px; }
+  .ab-jobs__to { top: calc(.7em - 7px); }
+}
+
+/* ---------------------------------------------------------------- eight weeks */
+/* a Gantt chart: a row a step, its name in columns 1-3, a track of the eight weeks in 4-9 with a tick
+   at each week and the step's bar across its own (--from, --to), what happens in 10-12. The ruler's
+   week numbers sit over the track. The last bar is in the accent: it is the point of the other three */
+.ab-weeks { --track: 4 / span 6; }
+.ab-weeks__head, .ab-step { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.ab-weeks__ruler, .ab-step__track { grid-column: var(--track); display: grid; grid-template-columns: repeat(var(--weeks, 8), minmax(0, 1fr)); }
+.ab-weeks__ruler { padding-bottom: 12px; }
+.ab-weeks__ruler li { padding-left: 8px; font: 400 12px/1 var(--font-mono); color: var(--muted); }
+.ab-weeks__steps { border-bottom: 1px solid var(--divider); }
+.ab-step { align-items: center; padding-block: clamp(22px, 2.4vw, 32px); border-top: 1px solid var(--divider); }
+.ab-step__label { grid-column: 1 / span 3; }
+.ab-step__name { margin-top: 4px; font-size: clamp(22px, 1.8vw, 28px); line-height: 1.15; letter-spacing: -.03em; }
+/* the track: a tick at the start of every week (the gradient) and one at its end (the shadow) */
+.ab-step__track {
+  align-self: stretch; align-items: center; min-height: 40px;
+  margin-block: calc(-1 * clamp(22px, 2.4vw, 32px)); padding-block: clamp(22px, 2.4vw, 32px);
+  background: linear-gradient(to right, #e3e5e9 1px, transparent 1px) 0 0 / calc(100% / var(--weeks, 8)) 100% repeat-x;
+  box-shadow: inset -1px 0 #e3e5e9;
+}
+.ab-step__bar { grid-column: var(--from) / var(--to); height: 10px; margin-inline: 6px; border-radius: 5px; background: var(--ink); transform-origin: 0 50%; }
+.ab-step:last-child .ab-step__bar { background: var(--p-accent); }
+.ab-step__text { grid-column: 10 / -1; font-size: 16px; line-height: 1.5; color: var(--quiet); text-wrap: pretty; }
+.ab-rollout__note { margin-top: 24px; max-width: 60ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+/* drawn once, left to right, row after row (Rollout.tsx arms it only when the chart starts below the fold) */
+@media (prefers-reduced-motion: no-preference) {
+  .ab-weeks[data-armed] .ab-step__bar {
+    transform: scaleX(0);
+    transition: transform 640ms cubic-bezier(.23, 1, .32, 1) calc(var(--n, 0) * 180ms);
+  }
+  .ab-weeks[data-armed][data-drawn] .ab-step__bar { transform: none; }
+}
+/* tablet: the name in 1-4 and the track in 5-12, what happens under the track */
+@media (max-width: 1023px) {
+  .ab-weeks { --track: 5 / -1; }
+  .ab-step { row-gap: 12px; }
+  .ab-step__label { grid-column: 1 / span 4; grid-row: 1 / span 2; align-self: start; }
+  .ab-step__track { grid-row: 1; margin-block: calc(-1 * clamp(22px, 2.4vw, 32px)) 0; padding-block: clamp(22px, 2.4vw, 32px) 8px; }
+  .ab-step__text { grid-column: 5 / -1; grid-row: 2; }
+}
+/* a phone: the name, then the track across, then what happens; the week numbers over the first track only */
+@media (max-width: 639px) {
+  .ab-weeks { --track: 1 / -1; }
+  .ab-weeks__head { display: none; }
+  .ab-step { grid-template-columns: minmax(0, 1fr); row-gap: 10px; align-items: start; padding-block: 22px; }
+  .ab-step__label, .ab-step__track, .ab-step__text { grid-column: 1; grid-row: auto; }
+  .ab-step__track { margin: 4px 0 2px; padding: 0; min-height: 22px; }
+  .ab-step__bar { height: 8px; margin-inline: 3px; }
+}
+
+/* ---------------------------------------------------------------- careers */
+/* one row between hairlines, the whole of it a link; its pill fills ink under the pointer */
+main.co.ab > section.ab-hiring { padding-top: 0; }
+.ab-hiring__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px 40px;
+  padding-block: clamp(28px, 3vw, 44px); border-block: 1px solid var(--divider); color: var(--ink);
+}
+.ab-hiring__words h2 { font-size: clamp(26px, 2.4vw, 38px); }
+.ab-hiring__words p { margin-top: 8px; max-width: 48ch; font-size: 17px; line-height: 1.5; color: var(--quiet); }
+.ab-hiring__go {
+  flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 24px;
+  border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 16px; font-weight: 545; letter-spacing: -.015em; white-space: nowrap;
+  transition: background-color var(--m-out, 120ms) var(--ease), color var(--m-out, 120ms) var(--ease), box-shadow var(--m-out, 120ms) var(--ease), transform var(--m-press, 90ms) var(--ease);
+}
+.ab-hiring__row:active .ab-hiring__go { transform: scale(.97); }
+.ab-hiring__row:focus-visible { outline-offset: 4px; border-radius: var(--r-sm); }
+.ab-hiring__row:focus-visible .ab-hiring__go { background: var(--ink); color: #fff; box-shadow: none; }
+.ab-hiring__row:focus-visible .m-arrow__stem { opacity: 1; transform: none; }
+.ab-hiring__row:focus-visible .m-arrow__head { transform: translateX(3px); }
+@media (hover: hover) and (pointer: fine) {
+  .ab-hiring__row:hover .ab-hiring__go { background: var(--ink); color: #fff; box-shadow: none; transition-duration: var(--m-in, 150ms); }
+  .ab-hiring__row:hover .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in, 150ms); }
+  .ab-hiring__row:hover .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in, 150ms); }
+}
+@media (max-width: 760px) {
+  .ab-hiring__row { flex-direction: column; align-items: flex-start; }
+}

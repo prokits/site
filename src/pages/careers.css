@@ -1,0 +1,193 @@
+/* /careers/ (src/pages/CareersPage.tsx, src/sections/careers/). A light page: the headline in very
+   large type, a lab bench across the page, then what the work is like (the heading held at the left),
+   the open roles when there are any, the five teams, and how we hire. The section rhythm and heads are
+   in company.css. */
+
+/* ---------------------------------------------------------------- the first screen */
+main.co.cr > section.cr-hero { padding-top: calc(var(--nav) + clamp(44px, 7svh, 88px)); padding-bottom: 0; }
+.cr-hero__text {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 28px;
+  align-items: end;
+}
+.cr-hero h1 {
+  grid-column: 1 / span 8;
+  font-size: clamp(46px, 6.4vw, 100px); font-weight: 550; letter-spacing: -.056em; line-height: 1;
+}
+.cr-hero__side { grid-column: 9 / -1; padding-bottom: 6px; }
+.cr-hero__side p { font-size: clamp(17px, 1.36vw, 20px); line-height: 1.5; letter-spacing: -.012em; color: var(--quiet); text-wrap: pretty; }
+.cr-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 26px; }
+/* the photograph is placed inside its frame (absolute), so the frame keeps its ratio: an image in the
+   flow would hold the box at the image's own height */
+.cr-hero__photo {
+  position: relative; margin-top: clamp(40px, 5.4vw, 80px); aspect-ratio: 2.35 / 1;
+  border-radius: var(--r-lg); overflow: clip; background: var(--p-surface);
+}
+.cr-hero__photo img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 62%; }
+@media (max-width: 1023px) {
+  .cr-hero h1, .cr-hero__side { grid-column: 1 / -1; }
+  /* one line per <br> only has room on a wide screen: under it, "Build Robotics Labs" would leave
+     "Labs" alone on a line, so the title wraps on its own and balances */
+  .cr-hero h1 { text-wrap: balance; }
+  .cr-hero h1 br { display: none; }
+  .cr-hero__side { max-width: 54ch; padding-bottom: 0; }
+}
+@media (max-width: 639px) {
+  .cr-hero h1 { font-size: clamp(40px, 11.6vw, 62px); letter-spacing: -.05em; }
+  .cr-hero__photo { aspect-ratio: 4 / 3; border-radius: var(--r-md); }
+}
+
+/* ---------------------------------------------------------------- what the work is like */
+/* the heading held in columns 1-4 while the four principles run down 6-12 */
+.cr-work .grid { align-items: start; row-gap: 0; }
+.cr-work__head { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav) + 40px); }
+.cr-work__head p { margin-top: 18px; max-width: 34ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--quiet); }
+.cr-work__list { grid-column: 6 / -1; border-bottom: 1px solid var(--divider); }
+.cr-principle { display: grid; grid-template-columns: 64px minmax(0, 1fr); padding-block: clamp(26px, 2.8vw, 40px); border-top: 1px solid var(--divider); }
+.cr-principle .co-num { padding-top: .6em; }
+.cr-principle h3 { font-size: clamp(22px, 1.8vw, 28px); line-height: 1.18; letter-spacing: -.03em; }
+.cr-principle p { margin-top: 10px; max-width: 52ch; font-size: 17px; line-height: 1.55; color: var(--quiet); }
+.cr-principle__link { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 10px; font-size: 15px; font-weight: 550; color: var(--ink); }
+@media (max-width: 1023px) {
+  .cr-work__head, .cr-work__list { grid-column: 1 / -1; }
+  .cr-work__head { position: static; margin-bottom: 32px; }
+}
+@media (max-width: 639px) { .cr-principle { grid-template-columns: 44px minmax(0, 1fr); } }
+
+/* ---------------------------------------------------------------- rows: the open roles and the teams */
+/* one link a row, its label pill at the right: the whole row is the link's target (the pill's ::after
+   covers it). Under the pointer the row's rule turns ink and the pill fills; a press shrinks the pill */
+.cr-roles__list, .cr-teams__list { border-bottom: 1px solid var(--divider); }
+.cr-role, .cr-team {
+  position: relative;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start;
+  padding-block: clamp(26px, 2.8vw, 40px); border-top: 1px solid var(--divider);
+  transition: border-color var(--m-out, 120ms) var(--ease);
+}
+.cr-role__apply, .cr-team__apply {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; justify-self: end;
+  border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 15px; font-weight: 545; letter-spacing: -.01em; white-space: nowrap; color: var(--ink);
+  transition: background-color var(--m-out, 120ms) var(--ease), color var(--m-out, 120ms) var(--ease),
+              box-shadow var(--m-out, 120ms) var(--ease), transform var(--m-press, 90ms) var(--ease);
+}
+.cr-role__apply::after, .cr-team__apply::after { content: ""; position: absolute; inset: 0; }
+.cr-role__apply:active, .cr-team__apply:active { transform: scale(.97); }
+.cr-role:has(:focus-visible), .cr-team:has(:focus-visible) { border-top-color: var(--ink); }
+:is(.cr-role__apply, .cr-team__apply):focus-visible { outline-offset: 3px; border-radius: 999px; background: var(--ink); color: #fff; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cr-role:hover, .cr-team:hover { border-top-color: var(--ink); transition-duration: var(--m-in, 150ms); }
+  :is(.cr-role, .cr-team):hover :is(.cr-role__apply, .cr-team__apply) { background: var(--ink); color: #fff; box-shadow: none; transition-duration: var(--m-in, 150ms); }
+}
+/* the next row's rule is the hovered row's foot: keep it ink too, so the row reads as one band */
+@media (hover: hover) and (pointer: fine) {
+  .cr-team:hover + .cr-team, .cr-role:hover + .cr-role { border-top-color: var(--ink); }
+}
+
+.cr-role { align-items: center; }
+.cr-role__title { grid-column: 1 / span 5; font-size: clamp(20px, 1.6vw, 24px); letter-spacing: -.025em; }
+.cr-role__team { grid-column: 6 / span 3; color: var(--quiet); }
+.cr-role__where { grid-column: 9 / span 2; color: var(--quiet); }
+.cr-role__apply { grid-column: 11 / -1; }
+
+.cr-team__main { grid-column: 1 / span 5; }
+.cr-team__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: clamp(22px, 1.8vw, 28px); line-height: 1.18; letter-spacing: -.03em; }
+.cr-team__product { font: 400 12.5px/1.4 var(--font-mono); letter-spacing: 0; color: var(--muted); }
+.cr-team__work { margin-top: 10px; max-width: 48ch; font-size: 17px; line-height: 1.55; color: var(--quiet); text-wrap: pretty; }
+.cr-team__have { grid-column: 7 / span 4; padding-top: 6px; }
+.cr-team__k { font-size: var(--t-label); font-weight: 500; line-height: 1.4; letter-spacing: .01em; color: var(--muted); }
+.cr-team__have ul { display: grid; gap: 7px; margin-top: 12px; }
+.cr-team__have li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.45; }
+.cr-team__have li::before { content: ""; position: absolute; left: 1px; top: .72em; width: 9px; height: 1px; background: var(--ink); opacity: .45; }
+.cr-team__apply { grid-column: 11 / -1; }
+@media (max-width: 1023px) {
+  .cr-team__main { grid-column: 1 / span 7; }
+  .cr-team__have { grid-column: 8 / -1; }
+  .cr-team__apply { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-top: 20px; }
+  .cr-role__title { grid-column: 1 / span 6; }
+  .cr-role__team { grid-column: 7 / span 3; }
+  .cr-role__where { grid-column: 1 / span 6; grid-row: 2; }
+  .cr-role__apply { grid-column: 10 / -1; grid-row: 1 / span 2; }
+}
+@media (max-width: 639px) {
+  .cr-team, .cr-role { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .cr-team > *, .cr-role > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .cr-team__have { padding-top: 0; }
+  .cr-team__apply, .cr-role__apply { justify-self: start; margin-top: 4px; }
+  .cr-role { row-gap: 6px; }
+}
+
+/* ---------------------------------------------------------------- how we hire */
+/* four steps along one line: a numbered disc each, a hairline from each disc to the next, the last
+   disc (the offer) filled */
+.cr-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); }
+.cr-step { position: relative; padding-right: 12px; }
+.cr-step::before { content: ""; position: absolute; top: 18px; left: 48px; right: calc(12px - var(--gutter)); height: 1px; background: var(--divider); }
+.cr-step:last-child::before { display: none; }
+.cr-step__n {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; background: var(--p-bg); box-shadow: inset 0 0 0 1px var(--line-strong);
+  font: 500 14px/1 var(--font-mono); color: var(--ink);
+}
+.cr-step:last-child .cr-step__n { background: var(--ink); color: #fff; box-shadow: none; }
+.cr-step__name { margin-top: 22px; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.2; letter-spacing: -.025em; }
+.cr-step__text { margin-top: 8px; max-width: 30ch; font-size: 16px; line-height: 1.5; color: var(--quiet); text-wrap: pretty; }
+@media (max-width: 1023px) {
+  .cr-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .cr-step:nth-child(2n)::before { display: none; }
+}
+@media (max-width: 639px) {
+  .cr-steps { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .cr-step { padding: 0 0 30px 56px; }
+  .cr-step:last-child { padding-bottom: 0; }
+  .cr-step__n { position: absolute; left: 0; top: 0; }
+  .cr-step::before, .cr-step:nth-child(2n)::before { display: block; top: 44px; bottom: 6px; left: 18px; right: auto; width: 1px; height: auto; }
+  .cr-step:last-child::before { display: none; }
+  .cr-step__name { margin-top: 6px; }
+}
+
+/* what to send, with the address to copy, beside the warning about fake offers */
+.cr-apply {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 16px;
+  margin-top: clamp(56px, 6vw, 96px);
+}
+.cr-apply__card { grid-column: 1 / span 7; padding: clamp(26px, 2.8vw, 40px); border-radius: var(--r-lg); background: var(--p-surface); }
+.cr-apply__card h3, .cr-warn h3 { font-size: clamp(22px, 1.7vw, 26px); line-height: 1.2; letter-spacing: -.025em; }
+.cr-apply__card p { margin-top: 12px; max-width: 56ch; font-size: 17px; line-height: 1.55; color: var(--quiet); }
+.cr-apply__address {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  margin-top: 28px; padding-top: 24px; border-top: 1px solid #dadde2;
+}
+.cr-apply__email {
+  min-width: 0; overflow-wrap: anywhere;
+  font-family: var(--font-display); font-size: clamp(21px, 2vw, 30px); font-weight: 500; line-height: 1.2; letter-spacing: -.03em; color: var(--ink);
+  text-decoration: underline 1px var(--line-strong); text-underline-offset: 7px;
+  transition: text-decoration-color var(--m-out, 120ms) var(--ease);
+}
+.cr-apply__email:hover { text-decoration-color: var(--ink); transition-duration: var(--m-in, 150ms); }
+
+.cr-copy {
+  display: inline-grid; align-items: center; height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--p-bg); box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer;
+  transition: transform var(--m-press, 90ms) var(--ease), box-shadow var(--m-out, 120ms) var(--ease);
+}
+.cr-copy:hover { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 40%, transparent); }
+.cr-copy:active { transform: scale(.96); }
+.cr-copy:focus-visible { outline-offset: 2px; border-radius: 999px; }
+.cr-copy__face {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: opacity 200ms var(--ease), filter 200ms var(--ease), transform 200ms var(--ease);
+}
+.cr-copy__face--done, .cr-copy[data-copied] .cr-copy__face:not(.cr-copy__face--done) { opacity: 0; filter: blur(3px); transform: scale(.9); }
+.cr-copy[data-copied] .cr-copy__face--done { opacity: 1; filter: none; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cr-copy__face { transition: opacity 150ms linear; filter: none !important; transform: none !important; }
+}
+
+.cr-warn { grid-column: 8 / -1; padding: clamp(26px, 2.8vw, 40px); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--divider); }
+.cr-warn__icon { margin-bottom: 18px; color: var(--p-action); }
+.cr-warn p { margin-top: 12px; font-size: 16px; line-height: 1.55; color: var(--quiet); text-wrap: pretty; }
+.cr-warn__link { color: var(--ink); overflow-wrap: anywhere; text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px; }
+.cr-warn__link:hover { text-decoration-color: var(--ink); }
+@media (max-width: 1023px) { .cr-apply__card, .cr-warn { grid-column: 1 / -1; } }
+@media (max-width: 639px) { .cr-apply__card, .cr-warn { border-radius: var(--r-md); } }

@@ -48,6 +48,10 @@ const PAGES = [
   { route: '/academy/', html: 'academy/index.html', entry: '/src/entries/academy.tsx' },
   { route: '/platform/', html: 'platform/index.html', entry: '/src/entries/platform.tsx' },
   { route: '/articles/', html: 'articles/index.html', entry: '/src/entries/articles.tsx' },
+  { route: '/about/', html: 'about/index.html', entry: '/src/entries/about.tsx' },
+  { route: '/careers/', html: 'careers/index.html', entry: '/src/entries/careers.tsx' },
+  { route: '/privacy/', html: 'privacy/index.html', entry: '/src/entries/privacy.tsx' },
+  { route: '/terms/', html: 'terms/index.html', entry: '/src/entries/terms.tsx' },
   ...articlePages().map((a) => ({
     route: a.route,
     html: ARTICLE_TEMPLATE,
@@ -93,6 +97,11 @@ for (const { route, html, out = html, entry, head: ownHead, preloads = [] } of P
   }
   if (route === '/' && app.includes('mailto:hello@prokits.example')) {
     console.warn('Demo requests still use a placeholder. Set VITE_DEMO_ENDPOINT or VITE_DEMO_EMAIL before launch.')
+  }
+  // the company facts in src/company.ts that are still stand-ins (the legal entity, the address, the
+  // grievance officer, the courts, the contact addresses)
+  if (app.includes('[to be confirmed]') || /@prokits\.example\b/.test(app.replace('mailto:hello@prokits.example', ''))) {
+    console.warn(`${where}: still prints a placeholder from src/company.ts. Fill it in before launch.`)
   }
   const comments = (srcBody.match(/<!--(?!app-->)[\s\S]*?-->/g) || []).join('')
   mkdirSync(path.dirname(path.join(dist, out)), { recursive: true })

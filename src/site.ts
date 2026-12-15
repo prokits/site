@@ -4,8 +4,13 @@
 //
 // 'articles' is both kinds of article page: the index (/articles/) and every article
 // (/articles/<slug>/, one a folder in content/articles/). The nav marks "Articles" on all of them.
-export type PageId = 'home' | 'hardware' | 'academy' | 'platform' | 'articles'
-export type Route = '/' | '/hardware/' | '/academy/' | '/platform/' | '/articles/' | `/articles/${string}/`
+//
+// The company pages, /about/ and /careers/, and the two legal documents, /privacy/ and /terms/, are
+// linked from the footer, not the main nav.
+export type PageId = 'home' | 'hardware' | 'academy' | 'platform' | 'articles' | 'about' | 'careers' | 'privacy' | 'terms'
+export type Route =
+  | '/' | '/hardware/' | '/academy/' | '/platform/' | '/articles/' | `/articles/${string}/`
+  | '/about/' | '/careers/' | '/privacy/' | '/terms/'
 
 // A section of the home page: a plain #id on the home page itself, the root-absolute address elsewhere,
 // so the home page's own links stay as they were.
@@ -15,9 +20,10 @@ export function homeHref(page: PageId, hash: `#${string}`): string {
 
 // The main action, "Book a Demo", is the form on the home page. From an inner page it names that page,
 // so the form opens with "Interested in" already on it (src/sections/Demo.tsx reads ?interest=). An
-// article is about none of the three, so from the articles the form opens with nothing chosen.
+// article is about none of the three, so from the articles (and the company and legal pages) the form
+// opens with nothing chosen.
 export function demoHref(page: PageId): string {
   if (page === 'home') return '#demo'
-  if (page === 'articles') return '/#demo'
-  return `/?interest=${page}#demo`
+  if (page === 'hardware' || page === 'academy' || page === 'platform') return `/?interest=${page}#demo`
+  return '/#demo'
 }

@@ -10,6 +10,7 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/` and the articles' index 
 | --- | --- |
 | `index.html` | The home page's head: fonts, the palette and type tokens in `:root`, the kit's stylesheets |
 | `hardware/index.html`, `academy/index.html`, `platform/index.html` | The other three pages' heads: the same fonts and palette, and each page's own page type, kit stylesheets and dealt moments |
+| `about/index.html`, `careers/index.html`, `privacy/index.html`, `terms/index.html` | The company pages' heads |
 | `articles/index.html`, `articles/_article.html` | The articles' index's head, and the one template every article's page is made from (its `<!--article-head-->` becomes the article's title, description, share tags and JSON-LD) |
 | `src/main.tsx` | The home page's entry |
 | `src/entries/` | The other pages' entries, one file a page (`articles.tsx` for the index, `article.tsx` for every article) |
@@ -17,18 +18,21 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/` and the articles' index 
 | `src/site.ts` | The pages' ids and routes, and where "Book a Demo" goes from each |
 | `src/kit.ts` | Loads the kit's scripts once React has drawn the page, each page only the ones it needs |
 | `src/Page.tsx` | The home page, section by section |
-| `src/pages/` | The other pages, section by section, and each page's own CSS: `ArticlesPage.tsx` (the index), `ArticlePage.tsx` (an article) and `articles.css` (both) |
+| `src/pages/` | The other pages, section by section, and each page's own CSS: `ArticlesPage.tsx` (the index), `ArticlePage.tsx` (an article) and `articles.css` (both); `AboutPage.tsx` and `CareersPage.tsx`, with what they share in `company.css`; `LegalPage.tsx` and `legal.css`, one page for both legal documents |
+| `src/company.ts` | The company facts and contact addresses the company pages print, with the ones still to be confirmed (see [the company pages](company-pages.md)) |
+| `src/legal/` | The Privacy Policy and the Terms of Service as text, one file each. Company decisions are marked `TODO(company)` beside the text they affect |
 | `content/articles/` | The articles, one folder each (`<slug>/index.mdx`, and `figures.tsx` when it has drawn figures). `README.md` there is the authoring guide |
 | `src/articles/` | What the article pages are made of: the front matter's type and the date and reading-time helpers (`meta.ts`), an article's head (`head.ts`), the index row, the contents list, the code block with its copy button, `<Figure>` and `<Callout>`, the body's type (`prose.css`) and the figures' drawing classes (`figures.css`) |
 | `scripts/articles/` | The Vite plugin that reads `content/articles/`: it checks the front matter, lists the articles for the index (`virtual:articles`), compiles each `.mdx` with its code highlighted, its maths set and its headings given ids, and serves `/articles/<slug>/` in `pnpm dev` |
 | `src/sections/` | Home page sections, including the project diagrams (`Experiment.tsx`) and article links (`Reading.tsx`). The navigation and footer appear on every page. `catalogue.ts` supplies hardware links and `labPlan.ts` calculates station counts for the planner and demo request |
 | `src/sections/hardware/`, `src/sections/academy/`, `src/sections/platform/` | The three inner pages' sections, one file each |
+| `src/sections/about/`, `src/sections/careers/` | The About and Careers sections. Openings go in `careers/roles.ts` |
 | `src/sections/shared/` | Sections the inner pages share: the questions (`Faq.tsx`) and the two linked tiles to the other pages (`Others.tsx`) |
 | `src/mocks/` | The product screens drawn in HTML (hardware panels, calendar, assessment app) |
 | `src/mocks/platform/` | The interactive session (`StationExplorer.tsx`) on Home and Platform, the five module screens and the role cards. `labDay.ts` holds the sample data |
 | `src/components/ui/` | shadcn components (button, input, label, select, textarea) |
 | `src/page.css`, `src/home.css` | Shared styles and home page styles, respectively |
-| `src/opener.css` | The dark first screen Home, Hardware and Academy share: the picture on the right, the headline beside it. The header's light-on-dark state over it is in `page.css`; a section opts in with `data-nav-tone="dark"` |
+| `src/opener.css` | The dark first screen Home, Hardware, Academy and About share: the picture on the right, the headline beside it. The header's light-on-dark state over it is in `page.css`; a section opts in with `data-nav-tone="dark"` |
 | `presentation/1/index.html`, `src/presentation/` | The slide deck at `/presentation/1` (see [The presentation](#the-presentation)) |
 | `src/entry-server.tsx` | Renders each page to HTML for the prerender |
 | `scripts/prerender.mjs` | Writes the prerendered pages into `dist/`, each article with its own head |
@@ -39,7 +43,7 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/` and the articles' index 
 | `scripts/optimise-media.sh` | Turns new photographs into WebP at the sizes the pages ask for, and encodes the film's AV1 versions |
 | `CREDITS.md` | The stock clips and the stock photographs, their authors, what was changed in each, and the licence |
 | `Logo/` | The logo files as supplied |
-| `.taste-skill/` | The design plans (`plan.md` for the home page, `plan-pages.md` for the other three), the copy sheets (`copy.md`, `copy-pages.md`), the articles' plan (`plan-articles.md`) and the checker results |
+| `.taste-skill/` | The design plans (`plan.md` for the home page, `plan-pages.md` for the other three), the copy sheets (`copy.md`, `copy-pages.md`, and `copy-about.md`, `copy-careers.md` and `copy-legal.md` for the company pages), the articles' plan (`plan-articles.md`) and the checker results |
 
 ## Articles
 
@@ -93,7 +97,10 @@ Set these **public** values in the host's build environment or `.env.local`, the
 
 - `VITE_SITE_URL`: the production origin, including HTTPS, without a path. The build adds canonical links, `og:url` and absolute image URLs for all pages. Articles use their covers; other pages share `public/share.jpg` (1200 by 630).
 - `VITE_DEMO_ENDPOINT`: a root-relative path or HTTPS URL accepting a multipart POST. Takes precedence over email. Fields: `name`, `email`, `institution`, `role`, `interest`, `message`. Return a 2xx response only after accepting the request. A cross-origin endpoint must allow the site's origin. The static site does not provide a booking service.
+- `VITE_CONTACT_GENERAL`, `VITE_CONTACT_PRIVACY`, `VITE_CONTACT_CAREERS`: the addresses Careers and the legal pages print. Without them they show `prokits.example` addresses, which cannot receive mail.
 - `VITE_DEMO_EMAIL`: alternative to an endpoint. The visitor must send the draft in their own mail app. Without either setting the form uses `hello@prokits.example`, which cannot receive mail.
+
+The company facts in `src/company.ts` (the legal name, registered office, courts and a named Grievance Officer) and the Privacy Policy and Terms of Service, which need a lawyer's review, are listed in [The company pages](company-pages.md), with the facts on About and Careers to confirm.
 
 Check delivery with the chosen provider before promotion. The calculator passes only class size and group size in the URL. Its station estimate assumes one group per station, all groups working at once. Visitors can edit the proposed message before sending.
 

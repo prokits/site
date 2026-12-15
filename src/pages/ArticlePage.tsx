@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef } from 'react'
 import type { MDXContent } from 'mdx/types'
 import { articles } from 'virtual:articles'
 import { Arrow } from '@/components/Arrow'
@@ -7,6 +7,7 @@ import { coverName, namer } from '@/articles/covers.ts'
 import { COVER, formatDate, initials, readingLabel, type ArticleMeta } from '@/articles/meta.ts'
 import { mdxComponents } from '@/articles/mdx.ts'
 import { TocList } from '@/articles/Toc.tsx'
+import { useReading } from '@/articles/useReading.ts'
 import { loadKit } from '@/kit.ts'
 import { vars } from '@/lib/utils'
 import { Closing } from '@/sections/Closing.tsx'
@@ -142,58 +143,4 @@ export default function ArticlePage({ meta, Content }: { meta: ArticleMeta; Cont
       <Closing page="articles" />
     </>
   )
-}
-
-// Where the reader is: the progress bar on the nav's foot (0 at the top of the page, full when the
-// body's last line reaches the foot of the screen), and the `##` being read (the last whose top has
-// passed 30% of the screen's height; -1 above the first). Driven by the reader's own scroll, read once
-// a frame; the bar moves by transform and never re-renders the page.
-function useReading(toc: ArticleMeta['toc']): {
-  prose: RefObject<HTMLDivElement | null>
-  bar: RefObject<HTMLSpanElement | null>
-  active: number
-} {
-  const prose = useRef<HTMLDivElement>(null)
-  const bar = useRef<HTMLSpanElement>(null)
-  const [active, setActive] = useState(-1)
-
-  useEffect(() => {
-    const body = prose.current
-    if (!body) return
-    let frame = 0
-
-    const update = () => {
-      frame = 0
-      const vh = window.innerHeight
-      const last = body.lastElementChild ?? body
-      const end = last.getBoundingClientRect().bottom + window.scrollY - vh
-      const p = end <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / end))
-      if (bar.current) bar.current.style.transform = `scaleX(${p})`
-      // looked up each time: in dev an edit to the body may put new headings in place of the old
-      let a = -1
-      toc.forEach((t, i) => {
-        const h = document.getElementById(t.id)
-        if (h && h.getBoundingClientRect().top <= vh * 0.3) a = i
-      })
-      setActive(a)
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    // the body's height changes as fonts and pictures arrive
-    const ro = new ResizeObserver(schedule)
-    ro.observe(body)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      ro.disconnect()
-    }
-  }, [toc])
-
-  return { prose, bar, active }
 }
