@@ -158,40 +158,7 @@ main.ax { padding-bottom: 80px; }
   .ar-main { grid-column: 4 / -1; }
 }
 
-/* the contents list: a 1px rail down its left edge, a 2px ink marker on it beside the section being read */
-.toc__h { margin-bottom: var(--s-4); }
-.toc__rail { position: relative; border-left: 1px solid var(--line); }
-.toc__list > li + li { margin-top: var(--s-2); }
-.toc__link {
-  display: block; padding-left: var(--s-4); font-size: var(--t-small); line-height: 1.5; color: var(--muted);
-  text-wrap: balance; transition: color var(--dur) var(--ease);
-}
-.toc__link:hover, .toc__link[aria-current] { color: var(--ink); }
-.toc__link:focus-visible { outline-offset: 0; }
-.toc__marker {
-  position: absolute; left: -1.5px; top: 0; width: 2px; height: 1px; background: var(--ink); opacity: 0;
-  transform-origin: 0 0; pointer-events: none;
-  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
-}
-.toc__marker.is-jump { transition: opacity 200ms var(--ease); }
-
-/* under 1024: the same list, closed, in a surface panel above the body */
-.toc-m { display: none; }
-@media (max-width: 1023px) {
-  .toc-m { display: block; margin-bottom: 40px; max-width: 680px; background: var(--surface); border-radius: var(--r-md); }
-}
-.toc-m__sum {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 48px; padding: 0 20px;
-  font-size: var(--t-small); font-weight: 500; list-style: none; cursor: pointer; border-radius: var(--r-md);
-}
-.toc-m__sum::-webkit-details-marker { display: none; }
-.toc-m__chev {
-  flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
-  transition: transform var(--dur) var(--ease);
-}
-.toc-m[open] .toc-m__chev { transform: rotate(180deg); }
-.toc-m__list { padding: var(--s-1) 20px 20px; }
-@media (max-width: 639px) { .toc-m__list .toc__link { padding-block: 6px; } .toc-m__list .toc__list > li + li { margin-top: 0; } }
+/* the contents list itself (.toc__*, .toc-m*) is in src/articles/toc.css, shared with the legal pages */
 
 /* after the body: a hairline in the body's column, then two more articles across the .wrap */
 .ar-end { margin-top: var(--s-8); max-width: 680px; border-top: 1px solid var(--line); }
