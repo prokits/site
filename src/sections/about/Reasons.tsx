@@ -44,7 +44,11 @@ export function Reasons() {
                 <h3>{r.problem}</h3>
                 <p>{r.why}</p>
               </div>
-              <span className="ab-reason__to" aria-hidden="true" />
+              <span className="ab-reason__to" aria-hidden="true">
+                <svg viewBox="0 0 9 9">
+                  <path d="M0 4.5h8.2M4.6 1 8.1 4.5 4.6 8" />
+                </svg>
+              </span>
               <div className="ab-reason__answer">
                 <a className="ab-reason__part" href={r.href}>
                   {r.part}
