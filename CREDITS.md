@@ -18,7 +18,7 @@ The number in each link is the clip's Pexels id, the name `scripts/build-reel.py
 
 The `-av1.mp4` versions use the same footage. The posters are the first frame of each cut, served as WebP (`hero-reel.webp`, `hero-reel-square.webp` and its 640px copy).
 
-## The photographs on Home, Hardware, Academy and Platform
+## The photographs on Home, Hardware, Academy, Platform, About and Careers
 
 All are stock photographs from Pexels, given the film's grade (saturation 0.6, contrast 1.05) and saved in `public/media/` as WebP, with smaller copies named by width (`scripts/optimise-media.sh` writes them). The number at the end of each link is the photograph's Pexels id. Home reuses the four hardware photos, `ac-projects` and `ac-bootcamps`. The hardware menu uses the same four equipment shots. The share card (`public/share.jpg`) uses the `hw-hero` photograph with the Prokits wordmark and headline.
 
@@ -28,8 +28,8 @@ All are stock photographs from Pexels, given the film's grade (saturation 0.6, c
 | `hw-arms.webp`, `tile-hardware.webp` | Hardware, product lines; the Hardware tile on the other pages | [Robot on a black background](https://www.pexels.com/photo/robot-on-a-black-background-8438865/) | [Pavel Danilyuk](https://www.pexels.com/@pavel-danilyuk) | the maker's wordmark on the arm retouched out; cropped to 4:3 and 16:9 |
 | `hw-kits.webp` | Hardware, product lines | [Close up of woman using a tool](https://www.pexels.com/photo/close-up-of-woman-using-a-tool-7859760/) | [aedrian](https://www.pexels.com/@aedrian) | cropped to 4:3 |
 | `hw-edge.webp` | Hardware, product lines | [Microcontroller and tools on dark surface](https://www.pexels.com/photo/microcontroller-and-tools-on-dark-surface-35652456/) | [tanhatamannasyed](https://www.pexels.com/@tanhatamannasyed) | cropped to 4:3 |
-| `hw-lab.webp` | Hardware, product lines | [Electronics lab with oscilloscopes on desks](https://www.pexels.com/photo/electronics-lab-with-oscilloscopes-on-desks-34007243/) | [khezez](https://www.pexels.com/@khezez) | whole frame |
-| `hw-band.webp` | Hardware, the lab band | [Mechanical engineer soldering in workshop](https://www.pexels.com/photo/mechanical-engineer-soldering-in-workshop-3912983/) | [ThisIsEngineering](https://www.pexels.com/@thisisengineering) | whole frame |
+| `hw-lab.webp` | Hardware, product lines; Careers, first screen | [Electronics lab with oscilloscopes on desks](https://www.pexels.com/photo/electronics-lab-with-oscilloscopes-on-desks-34007243/) | [khezez](https://www.pexels.com/@khezez) | whole frame |
+| `hw-band.webp` | Hardware, the lab band; About, first screen | [Mechanical engineer soldering in workshop](https://www.pexels.com/photo/mechanical-engineer-soldering-in-workshop-3912983/) | [ThisIsEngineering](https://www.pexels.com/@thisisengineering) | whole frame |
 | `ac-hero.webp` | Not on a page at present (the Academy's first screen until the redesign) | [A group of people assembling a robot](https://www.pexels.com/photo/a-group-of-people-assembling-a-robot-9242833/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
 | `ac-workshops.webp` | Academy, programmes; Home, the Academy section | [Man and woman testing a motherboard](https://www.pexels.com/photo/man-and-woman-testing-a-motherboard-9242807/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
 | `ac-faculty.webp` | Academy, programmes; Home, the Academy section | [Business meeting presentation in modern office](https://www.pexels.com/photo/business-meeting-presentation-in-modern-office-34221175/) | [Luis Sevilla](https://www.pexels.com/@luis-sevilla-252657) | the website on the wall screen and the screen maker's name blurred, the laptop makers' marks retouched out |
