@@ -5,7 +5,7 @@ import { titleCase } from '@/lib/utils'
 import { equipment, productHref, productThumbnails } from './catalogue'
 import { demoHref, homeHref, type PageId } from '@/site.ts'
 
-const DARK_FIRST: PageId[] = ['home', 'hardware', 'academy']
+const DARK_FIRST: PageId[] = ['home', 'hardware', 'academy', 'about']
 
 export function Nav({ page }: { page: PageId }) {
   const header = useRef<HTMLElement>(null)

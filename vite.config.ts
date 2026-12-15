@@ -60,6 +60,7 @@ export default defineConfig({
         platform: page('platform/index.html'),
         articles: page('articles/index.html'),
         article: page('articles/_article.html'),
+        about: page('about/index.html'),
         'presentation-1': page('presentation/1/index.html'),
       },
     },

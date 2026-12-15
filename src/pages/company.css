@@ -1,0 +1,40 @@
+/* The company pages, /about/ and /careers/ (main.co): what they share. Their own parts are in
+   about.css and careers.css.
+
+   The kit sizes every main > section to whole screens (system.css, "one section per screen"); these
+   pages read as a story, each section as tall as its words, so a section here keeps its height and
+   takes the site's breathing space above and below instead. (0,2,2) beats the kit's (0,2,1) at every
+   width. The first screen, a .hero, keeps the kit's own rules. */
+main.co > section:not(.hero) {
+  height: auto; min-height: 0;
+  padding-block: var(--breathing);
+  scroll-margin-top: var(--nav);
+}
+main.co > section:not(.hero) > .wrap { height: auto; }
+
+/* a section's head: the h2, then one line under it in the reading grey, at most 52ch */
+.co-head { display: grid; gap: 18px; margin-bottom: clamp(36px, 4.2vw, 64px); max-width: 860px; }
+.co-head > p { max-width: 52ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--quiet); text-wrap: pretty; }
+
+/* the same head split across the grid: the h2 in columns 1-5, the line from 7, on one baseline */
+@media (min-width: 1024px) {
+  .co-head--split {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
+    align-items: end; max-width: none;
+  }
+  .co-head--split > h2 { grid-column: 1 / span 6; }
+  .co-head--split > p { grid-column: 8 / -1; justify-self: start; }
+}
+
+/* a quiet number: mono, tabular, in the muted ink ("01", "/ 02") */
+.co-num { font: 400 13px/1.5 var(--font-mono); letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* the entrance on load for the pages without the opener (Careers): the parts rise 10px and fade in,
+   60ms apart (--i), as the articles' do. backwards, so nothing stays on the element afterwards */
+@keyframes co-rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.m-enter:not([data-motion="off"]) .co [data-rise] {
+    animation: co-rise 560ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}

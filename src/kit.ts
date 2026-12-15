@@ -8,6 +8,10 @@ const KIT: Record<PageId, string[]> = {
   academy: PRODUCT,
   platform: [...PRODUCT, '/assets/moments/moments.js'],
   articles: SHARED,
+  about: SHARED,
+  careers: SHARED,
+  privacy: SHARED,
+  terms: SHARED,
 }
 
 let loaded = false
