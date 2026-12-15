@@ -1,7 +1,7 @@
 /* /about/ (src/pages/AboutPage.tsx, src/sections/about/). The first screen is the shared opener
    (src/opener.css); the section rhythm and heads are in company.css. In order: the figures at the
-   opener's foot, the statement, the three reasons, the origins on black, the industry table on the
-   surface, the eight-week ruler and the pointer to Careers. */
+   opener's foot, the statement, the three reasons, the industry table on the surface, the eight-week
+   ruler and the pointer to Careers. */
 
 /* ---------------------------------------------------------------- the opener */
 /* the photograph's hands and board sit left of centre; keep them in the visible part */
@@ -93,39 +93,6 @@ main.co.ab > section.ab-statement { padding-bottom: 0; }
   .ab-reason > * { grid-column: 1 / -1; }
   .ab-reason__n { padding-top: 0; }
   .ab-reason__answer { margin-top: 6px; padding-left: 16px; }
-}
-
-/* ---------------------------------------------------------------- where we come from */
-/* on the site's black, the header turning white over it (data-nav-tone): the words in 1-5, the two
-   companies stacked in 7-12, the closing line across under a hairline */
-.ab-origins { background: var(--film-bg); color: #fff; }
-.ab-origins .grid { row-gap: clamp(44px, 5vw, 80px); align-items: start; }
-.ab-origins__words { grid-column: 1 / span 5; }
-.ab-origins__words h2 { color: #fff; }
-.ab-origins__words p { margin-top: 22px; max-width: 40ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: #b9bdc4; text-wrap: pretty; }
-.ab-origins__cards { grid-column: 7 / -1; display: grid; gap: 14px; }
-.ab-co {
-  display: grid; grid-template-rows: auto 1fr auto; min-height: 196px;
-  padding: clamp(24px, 2.3vw, 34px); border-radius: var(--r-lg);
-  background: rgb(255 255 255 / .035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
-}
-.ab-co__tag { font: 400 12.5px/1.5 var(--font-mono); color: #8f949b; }
-.ab-co__name { align-self: end; margin-top: 36px; font-size: clamp(27px, 2.3vw, 36px); line-height: 1.1; letter-spacing: -.035em; color: #fff; }
-.ab-co__line { margin-top: 8px; font-size: 16px; line-height: 1.5; color: #b9bdc4; }
-.ab-origins__close { grid-column: 1 / -1; padding-top: clamp(32px, 4vw, 56px); border-top: 1px solid rgb(255 255 255 / .12); }
-.ab-origins__close p {
-  max-width: 22em; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 44px); font-weight: 500;
-  line-height: 1.15; letter-spacing: -.036em; color: #fff; text-wrap: balance;
-}
-.ab-origins :focus-visible { outline-color: #fff; }
-@media (max-width: 1023px) {
-  .ab-origins__words, .ab-origins__cards { grid-column: 1 / -1; }
-  .ab-origins__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 639px) {
-  .ab-origins__cards { grid-template-columns: minmax(0, 1fr); }
-  .ab-co { min-height: 0; }
-  .ab-co__name { margin-top: 28px; }
 }
 
 /* ---------------------------------------------------------------- each practical starts from a job */

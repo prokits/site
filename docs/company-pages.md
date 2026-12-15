@@ -22,8 +22,7 @@ The demo form's own address is separate (`VITE_DEMO_ENDPOINT` or `VITE_DEMO_EMAI
 
 ## About: facts to confirm
 
-- **Y Combinator.** Orangewood Labs (W18, founded 2017, San Francisco and Noida) and Aktoria Robotics (S26, founded 2026; India, Mexico and the USA) match the YC directory, and the site may name Y Combinator.
-- **The team.** "A small team of robotics engineers", and "some of us also work at Aktoria Robotics", are true at launch.
+- **The team.** "A small team of robotics engineers" is true at launch.
 - **Who visits.** The engineers plan the lab and train the faculty themselves, not an outside installer or trainer.
 - **Practicals.** Prokits reads each college's syllabus and writes its practicals for the equipment. Confirm how much of a syllabus that covers.
 - **The first practical.** Someone from Prokits is in the room for every lab's first practical, including labs far from Noida.
