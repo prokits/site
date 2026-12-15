@@ -49,6 +49,7 @@ const PAGES = [
   { route: '/platform/', html: 'platform/index.html', entry: '/src/entries/platform.tsx' },
   { route: '/articles/', html: 'articles/index.html', entry: '/src/entries/articles.tsx' },
   { route: '/about/', html: 'about/index.html', entry: '/src/entries/about.tsx' },
+  { route: '/careers/', html: 'careers/index.html', entry: '/src/entries/careers.tsx' },
   ...articlePages().map((a) => ({
     route: a.route,
     html: ARTICLE_TEMPLATE,

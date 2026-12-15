@@ -12,6 +12,7 @@ import PlatformPage from './pages/PlatformPage.tsx'
 import ArticlesPage from './pages/ArticlesPage.tsx'
 import ArticlePage from './pages/ArticlePage.tsx'
 import AboutPage from './pages/AboutPage.tsx'
+import CareersPage from './pages/CareersPage.tsx'
 
 const siteUrl = import.meta.env.VITE_SITE_URL?.trim()
 export const siteOrigin = siteUrl ? new URL(siteUrl).origin : ''
@@ -28,6 +29,7 @@ const PAGES: Record<string, () => ReactElement> = {
   '/platform/': () => <PlatformPage />,
   '/articles/': () => <ArticlesPage />,
   '/about/': () => <AboutPage />,
+  '/careers/': () => <CareersPage />,
 }
 
 export async function render(route: Route): Promise<string> {
