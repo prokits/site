@@ -4,7 +4,7 @@
    in company.css. */
 
 /* ---------------------------------------------------------------- the first screen */
-main.co > section.cr-hero { padding-top: calc(var(--nav) + clamp(44px, 7svh, 88px)); padding-bottom: 0; }
+main.co.cr > section.cr-hero { padding-top: calc(var(--nav) + clamp(44px, 7svh, 88px)); padding-bottom: 0; }
 .cr-hero__text {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 28px;
   align-items: end;
@@ -25,6 +25,10 @@ main.co > section.cr-hero { padding-top: calc(var(--nav) + clamp(44px, 7svh, 88p
 .cr-hero__photo img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 62%; }
 @media (max-width: 1023px) {
   .cr-hero h1, .cr-hero__side { grid-column: 1 / -1; }
+  /* one line per <br> only has room on a wide screen: under it, "Build Robotics Labs" would leave
+     "Labs" alone on a line, so the title wraps on its own and balances */
+  .cr-hero h1 { text-wrap: balance; }
+  .cr-hero h1 br { display: none; }
   .cr-hero__side { max-width: 54ch; padding-bottom: 0; }
 }
 @media (max-width: 639px) {

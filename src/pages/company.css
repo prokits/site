@@ -4,7 +4,12 @@
    The kit sizes every main > section to whole screens (system.css, "one section per screen"); these
    pages read as a story, each section as tall as its words, so a section here keeps its height and
    takes the site's breathing space above and below instead. (0,2,2) beats the kit's (0,2,1) at every
-   width. The first screen, a .hero, keeps the kit's own rules. */
+   width. The first screen, a .hero, keeps the kit's own rules.
+
+   In the build this file is a shared chunk, and its <link> comes after about.css and careers.css
+   (opener.css too), so a page can't win a tie by coming later as it does in dev. A page's own
+   override names its page class on main, main.co.ab > section.ab-x at (0,3,2), and one of an
+   opener rule adds .opener, .opener.ab-opener h1. */
 main.co > section:not(.hero) {
   height: auto; min-height: 0;
   padding-block: var(--breathing);
