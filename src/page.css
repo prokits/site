@@ -132,6 +132,9 @@ main.home > section.section {
 main > section:is(.detail-list, #questions, #with, #roles, #modules) > .wrap,
 main.home > section.section > .wrap { height: auto; }
 .home-lead, .demo-intro p { color: var(--quiet); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; text-wrap: pretty; }
+.form__note { color: var(--quiet); text-wrap: pretty; }
+.form__note a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .2em; transition: text-decoration-color var(--m-in) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .form__note a:hover { text-decoration-color: currentColor; } }
 main :is(h2, h3) { letter-spacing: -.035em; hyphens: manual; }
 main .link { width: fit-content; min-height: 44px; }
 main .home-heading {

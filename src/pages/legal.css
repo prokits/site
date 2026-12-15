@@ -1,0 +1,146 @@
+/* The legal documents, /privacy/ and /terms/ (src/pages/LegalPage.tsx). The body is set like an
+   article (src/articles/prose.css) with its contents list (src/articles/toc.css); this file is the head,
+   the grid, the short version, the numbering and the switch between the two documents. Nothing in
+   <main> is a <section> child of main, so the kit's whole-screen sections do not apply. */
+
+.lg { padding-bottom: var(--s-9); }
+
+/* ---------------------------------------------------------------- the head */
+.lg-head { padding-top: calc(var(--nav) + 56px); }
+@media (max-width: 639px) { .lg-head { padding-top: calc(var(--nav) + 36px); } }
+
+/* the switch: two links on a surface track, the current one on a white pill. The pill is its own
+   element in the current link's grid cell (--at, 1 or 2), so the view transition between the two
+   pages can carry it across while the labels stay where they are */
+.lg-switch {
+  position: relative; isolation: isolate;
+  display: inline-grid; grid-template-rows: auto; padding: 4px;
+  border-radius: 999px; background: var(--p-surface);
+}
+.lg-switch > a, .lg-switch__pill { grid-row: 1; }
+.lg-switch > a:nth-of-type(1) { grid-column: 1; }
+.lg-switch > a:nth-of-type(2) { grid-column: 2; }
+.lg-switch__pill {
+  grid-column: var(--at, 1); z-index: 0; border-radius: inherit; background: #fff;
+  box-shadow: 0 0 0 1px rgb(17 19 23 / .06), 0 1px 2px rgb(17 19 23 / .08), 0 3px 8px -3px rgb(17 19 23 / .1);
+  view-transition-name: lg-pill;
+}
+.lg-switch > a {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px;
+  border-radius: 999px; white-space: nowrap;
+  font-size: 14px; font-weight: 500; letter-spacing: -.01em; color: var(--muted);
+  transition: color var(--m-out, 120ms) var(--ease), transform var(--m-press, 90ms) var(--ease);
+}
+.lg-switch > a[aria-current] { color: var(--ink); }
+.lg-switch > a:not([aria-current]):active { transform: scale(.97); }
+.lg-switch > a:focus-visible { outline-offset: 1px; border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) {
+  .lg-switch > a:not([aria-current]):hover { color: var(--ink); transition-duration: var(--m-in, 150ms), var(--m-press, 90ms); }
+}
+/* a 44px target on a touch screen, without making the pill taller */
+@media (pointer: coarse) { .lg-switch > a::before { content: ""; position: absolute; inset: -4px 0; } }
+
+.lg-title {
+  margin-top: 28px; max-width: 14ch;
+  font-size: clamp(40px, 5.2vw, 78px); font-weight: 550; letter-spacing: -.052em; line-height: 1;
+}
+.lg-meta { margin-top: 20px; font: 400 13px/1.5 var(--font-mono); color: var(--muted); }
+
+/* ---------------------------------------------------------------- the body's grid */
+/* a hairline across the .wrap between the head and the body; "On this page" in columns 1-3 from 1024
+   up, the text from column 4 */
+.lg-body {
+  margin-top: clamp(36px, 4.4vw, 64px); padding-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--line); align-items: start;
+}
+.lg-toc { display: none; }
+.lg-main { min-width: 0; }
+@media (min-width: 1024px) {
+  .lg-toc {
+    display: block; grid-column: 1 / span 3; position: sticky; top: calc(var(--nav) + 32px);
+    max-height: calc(100vh - var(--nav) - 64px); max-height: calc(100svh - var(--nav) - 64px); overflow-y: auto;
+    overscroll-behavior: contain; scrollbar-width: thin; padding-right: var(--s-4);
+  }
+  .lg-main { grid-column: 4 / -1; }
+}
+
+/* the contents numbered as the sections are: the number in mono in a column of its own, so a title
+   that wraps keeps its left edge */
+.lg .toc__list { counter-reset: lg-toc; }
+.lg .toc__link { display: grid; grid-template-columns: 24px minmax(0, 1fr); }
+.lg .toc__link::before {
+  counter-increment: lg-toc; content: counter(lg-toc);
+  font: 400 12px/inherit var(--font-mono); line-height: 1.75; color: var(--muted); opacity: .75;
+  transition: opacity var(--dur) var(--ease);
+}
+.lg .toc__link[aria-current]::before { opacity: 1; color: var(--ink); }
+
+/* ---------------------------------------------------------------- the short version */
+.lg-short {
+  max-width: 680px; margin-bottom: var(--s-7);
+  padding: 28px 32px 26px; border-radius: var(--r-lg); background: var(--p-surface);
+}
+.lg-short__h { font-family: var(--font-text); font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; }
+.lg-short__list { display: grid; gap: 12px; margin-top: 16px; }
+.lg-short__list li { position: relative; padding-left: 22px; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.lg-short__list li::before {
+  content: ""; position: absolute; left: 3px; top: calc(.775em - 3px);
+  width: 6px; height: 6px; border-radius: 50%; background: var(--p-accent);
+}
+.lg-short__note { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--divider); font-size: 13px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 639px) { .lg-short { padding: 22px 20px 20px; border-radius: var(--r-md); } }
+
+/* ---------------------------------------------------------------- the sections */
+/* each h2 carries its number in mono before the title, the contents list's number; the first section
+   follows the opening paragraphs at the body's usual heading space */
+.lg-prose h2 { display: flex; align-items: baseline; gap: 14px; }
+.lg-num { flex: none; min-width: 22px; font: 400 15px/1 var(--font-mono); letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lg-prose > .lg-sec > :last-child { margin-bottom: 0; }
+@media (max-width: 639px) { .lg-prose h2 { gap: 10px; } .lg-num { min-width: 18px; font-size: 13px; } }
+
+/* ---------------------------------------------------------------- reading progress */
+/* a 2px accent bar on the nav's foot, scaled by the reader's own scroll (src/articles/useReading.ts) */
+.lg-progress { position: fixed; z-index: 51; top: calc(var(--nav) - 2px); left: 0; right: 0; height: 2px; pointer-events: none; }
+.lg-progress > span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+:root:has(.nav.is-open) .lg-progress { visibility: hidden; }
+
+/* ---------------------------------------------------------------- the entrance */
+/* on load the parts rise 10px and fade in, 60ms apart (--i), the articles' entrance. backwards, not
+   both: once it ends nothing of it stays on the element, so the sticky contents list is never inside a
+   transformed box. Not for reduced motion, and not after a view transition from the other document
+   (vt-in), which brings the page in itself. */
+@keyframes lg-rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.m-enter:not(.vt-in, [data-motion="off"]) .lg [data-rise] {
+    animation: lg-rise 520ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+
+/* ---------------------------------------------------------------- the view transition */
+/* from one document to the other (and to and from the articles, which opt in too): the page
+   crossfades, the nav stays still above it, and the switch's pill slides to the other tab. An
+   ease-in-out, as the pill moves across the screen rather than entering it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+header.nav { view-transition-name: nav; }
+::view-transition-group(nav) { z-index: 2; }
+::view-transition-group(lg-pill) { animation-duration: 340ms; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
+::view-transition-old(lg-pill), ::view-transition-new(lg-pill) { height: 100%; animation: none; }
+::view-transition-old(lg-pill) { opacity: 0; }
+
+/* ---------------------------------------------------------------- print */
+/* a legal page is printed more than most: the document alone, on white, with the links' addresses */
+@media print {
+  header.nav, .lg-progress, .lg-switch, .lg-toc, .toc-m, .site-footer, .h-anchor { display: none !important; }
+  .lg { padding-bottom: 0; }
+  .lg-head { padding-top: 0; }
+  .lg-body { margin-top: 24px; padding-top: 24px; }
+  .lg-main { grid-column: 1 / -1; }
+  .lg-short { padding: 16px 0; background: none; border-block: 1px solid #ccc; border-radius: 0; }
+  .prose { font-size: 11pt; line-height: 1.55; }
+  .prose a.plink[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: #555; }
+  .lg-sec h2 { break-after: avoid; }
+}

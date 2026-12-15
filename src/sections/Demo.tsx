@@ -137,7 +137,10 @@ export function Demo() {
               </Button>
             </div>
             <p className="form__status" role="status" data-form-status="" />
-            {!endpoint && <p className="t-small">Your email app will open with a draft for you to send.</p>}
+            <p className="t-small form__note">
+              {!endpoint && 'Your email app will open with a draft for you to send. '}
+              We use what you send only to arrange your demo, as our <a href="/privacy/">Privacy Policy</a> explains.
+            </p>
           </form>
         </div>
       </div>

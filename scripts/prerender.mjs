@@ -50,6 +50,8 @@ const PAGES = [
   { route: '/articles/', html: 'articles/index.html', entry: '/src/entries/articles.tsx' },
   { route: '/about/', html: 'about/index.html', entry: '/src/entries/about.tsx' },
   { route: '/careers/', html: 'careers/index.html', entry: '/src/entries/careers.tsx' },
+  { route: '/privacy/', html: 'privacy/index.html', entry: '/src/entries/privacy.tsx' },
+  { route: '/terms/', html: 'terms/index.html', entry: '/src/entries/terms.tsx' },
   ...articlePages().map((a) => ({
     route: a.route,
     html: ARTICLE_TEMPLATE,

@@ -62,6 +62,8 @@ export default defineConfig({
         article: page('articles/_article.html'),
         about: page('about/index.html'),
         careers: page('careers/index.html'),
+        privacy: page('privacy/index.html'),
+        terms: page('terms/index.html'),
         'presentation-1': page('presentation/1/index.html'),
       },
     },
