@@ -2,7 +2,7 @@
 
 ## The hero film
 
-`public/media/hero-reel.mp4`, `hero-reel-square.mp4` and their two posters are cut from seven stock clips from [Pexels](https://www.pexels.com). Each clip runs for 2.8 seconds, in the order of the seven subject areas.
+`public/media/hero-reel.mp4`, `hero-reel-tall.mp4` and their two posters are cut from seven stock clips from [Pexels](https://www.pexels.com). Each clip runs for 2.8 seconds, in the order of the seven subject areas.
 
 | # | Subject area on the caption | Clip | Author | From |
 | --- | --- | --- | --- | --- |
@@ -14,9 +14,9 @@
 | 6 | Industrial automation | [Industrial robotic arm operating in a laboratory](https://www.pexels.com/video/industrial-robotic-arm-operating-in-a-laboratory-32386519/) | [theonlyabdulla](https://www.pexels.com/@theonlyabdulla) | 0.6 s |
 | 7 | Physical AI | [A robot and a chessboard](https://www.pexels.com/video/a-robot-and-a-chessboard-8327795/) | [Pavel Danilyuk](https://www.pexels.com/@pavel-danilyuk) | 4.0 s |
 
-The number in each link is the clip's Pexels id, the name `scripts/build-reel.py` expects for the source file. The script holds the crops and the grade (saturation 0.6, contrast 1.05).
+The number in each link is the clip's Pexels id, the name `scripts/build-reel.py` expects for the source file. The script holds the crops and the grade (saturation 0.6, contrast 1.05, and an exposure for each clip that brings the bright ones down).
 
-The `-av1.mp4` versions use the same footage. The posters are the first frame of each cut, served as WebP (`hero-reel.webp`, `hero-reel-square.webp` and its 640px copy).
+The `-av1.mp4` versions use the same footage. The posters are the first frame of each cut, served as WebP (`hero-reel.webp` and its 1200px copy, `hero-reel-tall.webp` and its 540px copy).
 
 ## The photographs on Home, Hardware, Academy, Platform, About and Careers
 

@@ -57,11 +57,13 @@ Edit the section components in `src/sections/` and the closing invitations in `s
 
 ## The hero film
 
-The film beside the headline is seven clips of 2.8 seconds, one for each subject area, in a 19.6 second loop. It plays muted, pauses when the hero is off screen or when the visitor presses pause, and stays on its poster for visitors who ask for reduced motion or browse without scripts. The bars under it are its index: one for each clip, filled as the clip plays, and a click plays that subject from its first frame. `src/sections/HeroReel.tsx` holds the playback, `src/sections/Hero.tsx` the markup and `src/opener.css` the layout.
+The film behind the headline is seven clips of 2.8 seconds, one for each subject area, in a 19.6 second loop. It plays muted, pauses when the hero is off screen or when the visitor presses pause, and stays on its poster for visitors who ask for reduced motion or browse without scripts. The bars at its foot are its index: one for each clip, filled as the clip plays, with the current subject named beside them. A click on a bar plays that subject from its first frame. `src/sections/HeroReel.tsx` holds the playback, `src/sections/Hero.tsx` the markup and `src/opener.css` the layout.
 
-The pages play the square cut (`hero-reel-square.mp4`, its AV1 copy and its poster) at every width: it fills the right of the first screen on a desktop and the top of it on a phone. The wide cut (`hero-reel.mp4`) is still written by the script, but no page loads it.
+The film fills the whole first screen, with the header, the words and the index on it. Wide screens play the whole 16:9 frame (`hero-reel.mp4`, its AV1 copy and its poster). Upright phones and tablets play a 3:4 cut (`hero-reel-tall.mp4`, likewise), cropped around each clip's subject. `TALL` in `src/sections/HeroReel.tsx` holds the media query that picks between them.
 
-The clips are stock footage from Pexels (`CREDITS.md`). Replace the wide and square MP4s in `public/media/`, each with a JPEG poster of its first frame (`hero-reel.jpg`, `hero-reel-square.jpg`), or re-cut them with the first command, which writes both. Then run the second command. It encodes the AV1 versions and turns the posters into WebP. It needs FFmpeg with `libsvtav1` and cwebp.
+The text is white, so the film has to stay dark enough behind it. Two things see to that: one even tint over the picture (`src/opener.css`) and each clip's own exposure (`gamma` and `white` in `scripts/build-reel.py`). After a change to either, check that the menu, the paragraph and the subject's name still have a contrast of 4.5:1 on every clip.
+
+The clips are stock footage from Pexels (`CREDITS.md`). Replace the wide and tall MP4s in `public/media/`, each with a JPEG poster of its first frame (`hero-reel.jpg`, `hero-reel-tall.jpg`), or re-cut them with the first command, which writes both. Then run the second command. It encodes the AV1 versions and turns the posters into WebP. It needs FFmpeg with `libsvtav1` and cwebp.
 
 ```sh
 python3 scripts/build-reel.py path/to/sources   # the sources named <id>.mp4, as listed in the script

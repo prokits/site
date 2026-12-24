@@ -27,7 +27,8 @@ sizes() {
     pf-*) echo 600 ;;
     ac-* | hw-*) echo 1200 ;;
     tile-*) echo 800 ;;
-    hero-reel-square) echo 640 ;;
+    hero-reel) echo 1200 ;;
+    hero-reel-tall) echo 540 ;;
     articles/*-cover) echo 960 640 ;;
   esac
 }
@@ -80,4 +81,4 @@ encode_reel() {
 }
 
 encode_reel hero-reel 1920
-encode_reel hero-reel-square 900
+encode_reel hero-reel-tall 810

@@ -3,7 +3,8 @@ import { TAGS } from '@/articles/meta'
 import { titleCase } from '@/lib/utils'
 
 // The hero's film: seven clips of 2.8 s, one for each subject area and in the same order as TAGS,
-// cut into one loop (public/media/hero-reel-square.mp4 and its AV1 copy). The clips are stock
+// cut into one loop: the whole 16:9 frame (public/media/hero-reel.mp4) for wide screens and a 3:4 crop
+// (hero-reel-tall.mp4) for upright ones, each with an AV1 copy. The clips are stock
 // stand-ins (CREDITS.md lists each one), so the index names the subject on screen, never a product.
 // To swap in Prokits' own footage, re-cut with scripts/build-reel.py and keep SEGMENT in step.
 //
@@ -11,6 +12,8 @@ import { titleCase } from '@/lib/utils'
 // reduced motion (the film then waits for the play button). The hook picks the file, starts the film,
 // pauses it while the hero is off screen and fills the index bar by bar with the playhead.
 export const SEGMENT = 2.8
+// Upright screens, where the tall cut keeps each clip's subject in the picture.
+export const TALL = '(orientation: portrait)'
 export const CHAPTERS = TAGS.map(tag => titleCase(tag.startsWith('Artificial') ? 'AI and machine learning' : tag))
 
 export function useReel(root: RefObject<HTMLElement | null>) {
@@ -48,10 +51,20 @@ export function useReel(root: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(frame)
       if (!video.paused) frame = requestAnimationFrame(loop)
     }
+    const tall = matchMedia(TALL)
+    let av1 = Boolean(video.canPlayType('video/mp4; codecs="av01.0.08M.08"'))
+    const file = () => `/media/hero-reel${tall.matches ? '-tall' : ''}${av1 ? '-av1' : ''}.mp4`
     const load = () => {
-      if (video.src) return
-      const av1 = video.canPlayType('video/mp4; codecs="av01.0.08M.08"')
-      video.src = `/media/hero-reel-square${av1 ? '-av1' : ''}.mp4`
+      if (!video.src) video.src = file()
+    }
+    // The other cut, from the same moment: the tablet was turned, or the first choice would not decode.
+    const swap = () => {
+      if (!video.src) return
+      const t = video.currentTime
+      video.preload = 'auto' // a paused film loads too, to show the frame it was paused on
+      video.src = file()
+      if (t) video.addEventListener('loadedmetadata', () => { video.currentTime = t }, { once: true })
+      apply()
     }
     const apply = () => {
       if (wanted && onScreen) {
@@ -62,9 +75,9 @@ export function useReel(root: RefObject<HTMLElement | null>) {
       }
     }
     const fallback = () => {
-      if (!video.src.endsWith('-av1.mp4')) return
-      video.src = '/media/hero-reel-square.mp4'
-      apply()
+      if (!av1) return
+      av1 = false
+      swap()
     }
 
     controls.current = {
@@ -85,6 +98,7 @@ export function useReel(root: RefObject<HTMLElement | null>) {
 
     video.muted = true
     video.defaultMuted = true
+    tall.addEventListener('change', swap)
     video.addEventListener('error', fallback)
     video.addEventListener('play', sync)
     video.addEventListener('pause', sync)
@@ -98,6 +112,7 @@ export function useReel(root: RefObject<HTMLElement | null>) {
     return () => {
       seen.disconnect()
       cancelAnimationFrame(frame)
+      tall.removeEventListener('change', swap)
       video.removeEventListener('error', fallback)
       video.removeEventListener('play', sync)
       video.removeEventListener('pause', sync)
