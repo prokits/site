@@ -84,6 +84,19 @@ These photographs are used under two licences: [CC BY-SA 3.0](https://creativeco
 
 No frame shows a face that can be recognised: each crop was chosen to leave faces out, and the people who remain are seen from behind or as hands at work. A Creative Commons licence covers the photographer's rights and not the rights of the people in the picture, so keep it that way when a crop changes. Some file titles name the institution or the event; no cropped frame shows it. No caption, alt text or line of copy may name these places or events, or call these people Prokits students, teachers or customers. They stand in for photographs of Prokits' own sessions and should be replaced by them.
 
+## The shop's pictures
+
+The pictures in `public/media/shop/` are cut out, on a transparent ground, 1200 x 900 with a copy 480 pixels wide. The two of the SO101 come from photographs and a video; the two of the OMX are ROBOTIS's own drawings of its product. The site prints no credit for any of them. CC BY 4.0 requires one wherever the picture is published, so **the Unassembled photograph must be replaced, or credited on the site, before launch**.
+
+| File | Variant | Source | Author | Licence | Changes |
+| --- | --- | --- | --- | --- | --- |
+| `shop/so101-assembled.webp` | SO101 Arm Kit, Assembled | [SO101_Follower.webp](https://github.com/TheRobotStudio/SO-ARM100/blob/main/media/SO101_Follower.webp) and [SO101_Leader.webp](https://github.com/TheRobotStudio/SO-ARM100/blob/main/media/SO101_Leader.webp), from the SO-101's own repository | The Robot Studio | [Apache 2.0](https://github.com/TheRobotStudio/SO-ARM100/blob/main/LICENSE) | both arms cut out and set in one picture; the LeRobot sticker on the follower's lower link painted out; a soft shadow added under each |
+| `shop/so101-unassembled.webp` | SO101 Arm Kit, Unassembled | [How to Assemble the SO-101 Robot Arm](https://www.youtube.com/watch?v=CqpdjxJ1ziU&t=20s), the frames from 0:18 to 0:24 averaged | e-Yantra, IIT Bombay | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (YouTube's Creative Commons licence, read on 29 December 2026) | each part cut out and laid out in rows; the green mat's cast taken out and the blacks lifted; a soft shadow added. Left out: two webcams, the power supply, the clamp, the driver board, the screws, the motor cables, a screwdriver and a pen |
+| `shop/omx-assembled.webp` | OMX Arm Kit, Assembled | [main_image.webp](https://github.com/ROBOTIS-GIT/ai_worker_website/blob/main/docs/public/quick_start_guide/omx/main_image.webp), from the repository of ROBOTIS's documentation site | ROBOTIS | [Apache 2.0](https://github.com/ROBOTIS-GIT/ai_worker_website/blob/main/LICENSE) | resized; a soft shadow added under each base |
+| `shop/omx-unassembled.webp` | OMX Arm Kit, Unassembled | [omx_l_assembly_video.mp4](https://github.com/ROBOTIS-GIT/ai_worker_website/blob/main/docs/public/assembly_guide/omx_l_assembly_video.mp4), twelve of its frames, from the same repository | ROBOTIS | [Apache 2.0](https://github.com/ROBOTIS-GIT/ai_worker_website/blob/main/LICENSE) | each part cut out, set at one scale and laid out in rows; its warm grey made neutral and darker; a soft shadow added. The two links are one drawing used twice, as they are the same part, and so are some of the motors, horns and screws |
+
+They are stand-ins: none shows a kit Prokits has packed. The SO101's Unassembled picture shows the parts of the follower arm only, and the OMX's the parts of the leader only. The OMX's Assembled picture shows a camera, which the kit doesn't include. Replace them with photographs of the actual kit before launch. The Robot Studio, Hugging Face, ROBOTIS, e-Yantra and IIT Bombay have no part in Prokits, so no copy may suggest that they endorse it.
+
 ## The licence
 
 The clips and the photographs are used under the [Pexels licence](https://www.pexels.com/license/), read on 12 December 2026. In short:

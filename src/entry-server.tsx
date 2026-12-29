@@ -9,6 +9,11 @@ import Page from './Page.tsx'
 import HardwarePage from './pages/HardwarePage.tsx'
 import AcademyPage from './pages/AcademyPage.tsx'
 import PlatformPage from './pages/PlatformPage.tsx'
+import ShopPage from './pages/ShopPage.tsx'
+import KitPage from './pages/KitPage.tsx'
+import { OMX, SO101 } from './shop/products.ts'
+import { OMX_FACTS } from './shop/omx.ts'
+import { SO101_FACTS } from './shop/so101.ts'
 import ArticlesPage from './pages/ArticlesPage.tsx'
 import ArticlePage from './pages/ArticlePage.tsx'
 import AboutPage from './pages/AboutPage.tsx'
@@ -30,6 +35,9 @@ const PAGES: Record<string, () => ReactElement> = {
   '/hardware/': () => <HardwarePage />,
   '/academy/': () => <AcademyPage />,
   '/platform/': () => <PlatformPage />,
+  '/shop/': () => <ShopPage />,
+  '/shop/so101/': () => <KitPage product={SO101} facts={SO101_FACTS} />,
+  '/shop/omx/': () => <KitPage product={OMX} facts={OMX_FACTS} />,
   '/articles/': () => <ArticlesPage />,
   '/about/': () => <AboutPage />,
   '/careers/': () => <CareersPage />,

@@ -7,6 +7,7 @@ const KIT: Record<PageId, string[]> = {
   hardware: PRODUCT,
   academy: PRODUCT,
   platform: [...PRODUCT, '/assets/moments/moments.js'],
+  shop: SHARED,
   articles: SHARED,
   about: SHARED,
   careers: SHARED,

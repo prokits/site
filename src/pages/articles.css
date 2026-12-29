@@ -106,17 +106,6 @@ main.ax { padding-bottom: 80px; }
 .ar-head { padding-top: calc(var(--nav) + 56px); }
 @media (max-width: 639px) { .ar-head { padding-top: calc(var(--nav) + 40px); } }
 
-.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
-.crumbs__home { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; color: var(--ink); }
-.crumbs__home svg {
-  width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-  transition: transform var(--m-out, 120ms) var(--ease);
-}
-.crumbs__home:focus-visible svg { transform: translateX(-3px); transition-duration: var(--m-in, 150ms); }
-@media (hover: hover) and (pointer: fine) { .crumbs__home:hover svg { transform: translateX(-3px); transition-duration: var(--m-in, 150ms); } }
-@media (prefers-reduced-motion: reduce) { .crumbs__home svg { transform: none !important; } }
-@media (max-width: 639px) { .crumbs__home { min-height: 44px; } }
-
 /* the h1 at most nine columns wide */
 .ar-head__title {
   margin-top: 20px; font-size: clamp(34px, 2.48vw + 24.3px, 60px); line-height: 1.05; font-weight: 500;

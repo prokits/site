@@ -98,6 +98,11 @@ export function Nav({ page }: { page: PageId }) {
             </a>
           </div>
           <div className="nav__item">
+            <a className="nav__link" href="/shop/" aria-current={current('shop')}>
+              Shop
+            </a>
+          </div>
+          <div className="nav__item">
             <a className="nav__link" href={homeHref(page, '#subjects')}>
               Subjects
             </a>

@@ -30,6 +30,7 @@ sizes() {
     hero-reel) echo 1200 ;;
     hero-reel-tall) echo 540 ;;
     articles/*-cover) echo 960 640 ;;
+    shop/*) echo 480 ;;
   esac
 }
 
@@ -46,7 +47,8 @@ encode() {
 stale() { [ ! -e "$2" ] || [ "$1" -nt "$2" ]; }
 
 seen=' '
-for file in *.jpg *.png *.webp articles/*.jpg articles/*.png articles/*.webp; do
+for file in *.jpg *.png *.webp articles/*.jpg articles/*.png articles/*.webp \
+  shop/*.jpg shop/*.png shop/*.webp; do
   [ -e "$file" ] || continue
   name=${file%.*}
   # a smaller copy (hw-arms-360) is made from its photograph, never on its own

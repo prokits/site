@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { labPlan } from './labPlan'
+import { enquiryFor } from '@/shop/products.ts'
 
 // Static hosts can either accept a form POST or provide a public booking address.
 const endpoint = import.meta.env.VITE_DEMO_ENDPOINT?.trim() || ''
@@ -27,8 +28,12 @@ export function Demo() {
     if (!select || !option) return
     if (!select.value) select.value = option
 
-    const plan = labPlan(params.get('students'), params.get('group'))
     const field = message.current
+    // from a kit's page in the shop: only a variant in the catalogue is written into the message
+    const enquiry = enquiryFor(params.get('item'))
+    if (enquiry && field && !field.value) field.value = `${enquiry}\nQuantity: `
+
+    const plan = labPlan(params.get('students'), params.get('group'))
     if (option === 'Hardware' && select.value === option && plan && field && !field.value) {
       field.value = `Class size: ${plan.students}\nStudents per group: ${plan.group}\nStations needed: ${plan.stations}`
     }
