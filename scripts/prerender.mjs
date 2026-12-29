@@ -47,6 +47,9 @@ const PAGES = [
   { route: '/hardware/', html: 'hardware/index.html', entry: '/src/entries/hardware.tsx' },
   { route: '/academy/', html: 'academy/index.html', entry: '/src/entries/academy.tsx' },
   { route: '/platform/', html: 'platform/index.html', entry: '/src/entries/platform.tsx' },
+  { route: '/shop/', html: 'shop/index.html', entry: '/src/entries/shop.tsx' },
+  { route: '/shop/so101/', html: 'shop/so101/index.html', entry: '/src/entries/shop-so101.tsx' },
+  { route: '/shop/omx/', html: 'shop/omx/index.html', entry: '/src/entries/shop-omx.tsx' },
   { route: '/articles/', html: 'articles/index.html', entry: '/src/entries/articles.tsx' },
   { route: '/about/', html: 'about/index.html', entry: '/src/entries/about.tsx' },
   { route: '/careers/', html: 'careers/index.html', entry: '/src/entries/careers.tsx' },
@@ -102,6 +105,11 @@ for (const { route, html, out = html, entry, head: ownHead, preloads = [] } of P
   // grievance officer, the courts, the contact addresses)
   if (app.includes('[to be confirmed]') || /@prokits\.example\b/.test(app.replace('mailto:hello@prokits.example', ''))) {
     console.warn(`${where}: still prints a placeholder from src/company.ts. Fill it in before launch.`)
+  }
+  // the shop's pictures of kits Prokits didn't photograph (src/shop/products.ts, standIn)
+  if (app.includes('data-photos="stand-in"')) {
+    const credit = app.includes('so101-unassembled') ? ' The licence of so101-unassembled (CC BY 4.0) requires a credit that the page does not print.' : ''
+    console.warn(`${where}: the product pictures are stand-ins. Replace them before launch (docs/maintenance.md, The shop).${credit}`)
   }
   const comments = (srcBody.match(/<!--(?!app-->)[\s\S]*?-->/g) || []).join('')
   mkdirSync(path.dirname(path.join(dist, out)), { recursive: true })

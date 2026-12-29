@@ -40,6 +40,7 @@ export function Closing({
             <a href="/hardware/" aria-current={here('hardware')}>Hardware</a>
             <a href="/academy/" aria-current={here('academy')}>Academy</a>
             <a href="/platform/" aria-current={here('platform')}>Platform</a>
+            <a href="/shop/" aria-current={here('shop')}>Shop</a>
           </nav>
           <nav aria-labelledby="fm-resources">
             <p className="footer-map__h" id="fm-resources">Resources</p>
