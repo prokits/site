@@ -2,7 +2,7 @@
 
 Each page (`/`, `/hardware/`, `/academy/`, `/platform/`, `/shop/`, `/shop/so101/`, `/shop/omx/` and the articles' index `/articles/`) has its own HTML file and entry script. Every article (`/articles/<slug>/`) shares one more, `articles/_article.html`, and gets its own head from its front matter.
 
-`pnpm build` type-checks, builds the client (all the pages), renders each page to static HTML (`scripts/prerender.mjs`) and writes it to `dist/index.html`, `dist/hardware/index.html`, `dist/academy/index.html`, `dist/platform/index.html`, `dist/shop/index.html`, `dist/shop/so101/index.html`, `dist/shop/omx/index.html`, `dist/articles/index.html` and one `dist/articles/<slug>/index.html` an article, where React hydrates it. The result is a static site: deploy `dist/` to any static host that serves a folder's `index.html` for its path.
+`pnpm build` type-checks, builds the client (all the pages), renders each page to static HTML (`scripts/prerender.mjs`) and writes it to `dist/index.html`, `dist/hardware/index.html`, `dist/academy/index.html`, `dist/platform/index.html`, `dist/shop/index.html`, `dist/shop/so101/index.html`, `dist/shop/omx/index.html`, `dist/articles/index.html` and one `dist/articles/<slug>/index.html` an article, where React hydrates it. It also draws each page's share image into `dist/share/` (see [Share images](#share-images)). The result is a static site: deploy `dist/` to any static host that serves a folder's `index.html` for its path.
 
 ## Where things are
 
@@ -11,7 +11,7 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/`, `/shop/`, `/shop/so101/
 | `index.html` | The home page's head: fonts, the palette and type tokens in `:root`, the kit's stylesheets |
 | `hardware/index.html`, `academy/index.html`, `platform/index.html` | The other three pages' heads: the same fonts and palette, and each page's own page type, kit stylesheets and dealt moments |
 | `about/index.html`, `careers/index.html`, `privacy/index.html`, `terms/index.html` | The company pages' heads |
-| `articles/index.html`, `articles/_article.html` | The articles' index's head, and the one template every article's page is made from (its `<!--article-head-->` becomes the article's title, description, share tags and JSON-LD) |
+| `articles/index.html`, `articles/_article.html` | The articles' index's head, and the one template every article's page is made from (its `<!--article-head-->` becomes the article's title, description and JSON-LD) |
 | `src/main.tsx` | The home page's entry |
 | `src/entries/` | The other pages' entries, one file a page (`articles.tsx` for the index, `article.tsx` for every article) |
 | `src/mount.tsx` | Puts a page into `<body>`: hydrates the prerendered page, or renders it in dev |
@@ -35,11 +35,13 @@ Each page (`/`, `/hardware/`, `/academy/`, `/platform/`, `/shop/`, `/shop/so101/
 | `src/opener.css` | The dark first screen Home, Hardware, Academy and About share: the picture on the right, the headline beside it. The header's light-on-dark state over it is in `page.css`; a section opts in with `data-nav-tone="dark"` |
 | `presentation/1/index.html`, `src/presentation/` | The slide deck at `/presentation/1` (see [The presentation](#the-presentation)) |
 | `shop/`, `src/pages/ShopPage.tsx`, `src/pages/KitPage.tsx`, `src/pages/shop.css`, `src/shop/` | The shop and each kit's own page: their heads, the pages and their styles, the catalogue (`products.ts`), each kit's specifications and box contents (`so101.ts`, `omx.ts`) and the card each product gets (see [The shop](#the-shop)) |
-| `src/entry-server.tsx` | Renders each page to HTML for the prerender |
-| `scripts/prerender.mjs` | Writes the prerendered pages into `dist/`, each article with its own head |
+| `src/share/` | The share images: what each page's says and shows (`cards.ts`), how they look (`ShareCard.tsx`), and what draws them (`render.tsx`), with a font it needs for the ₹ (see [Share images](#share-images)) |
+| `src/entry-server.tsx` | Renders each page to HTML for the prerender, and passes it the share images |
+| `scripts/prerender.mjs` | Writes the prerendered pages into `dist/`, each article with its own head, and every page's share image and its tags |
+| `scripts/share.ts` | Shows the share images at `/share/` in `pnpm dev` |
 | `public/assets/` | The design kit: layout, type, motion, UI fragments, diagrams, moments, scenes. Loaded as plain files, never bundled. Do not edit |
 | `public/brand/` | The Prokits logo and mark, in ink and paper |
-| `public/media/` | The hero film and posters, equipment (`hw-*`), programmes (`ac-*`), software (`pf-*`), linked tiles (`tile-*`), article covers (`articles/`) and the shop's product photographs (`shop/`). Photographs are WebP; only the article covers keep a JPEG, as their share image. Home reuses the equipment and programme photos |
+| `public/media/` | The hero film and posters, equipment (`hw-*`), programmes (`ac-*`), software (`pf-*`), linked tiles (`tile-*`), article covers (`articles/`), the shop's product photographs (`shop/`) and two pictures only the share images use (`share/`). Photographs are WebP; only the article covers keep a JPEG, for their share images and JSON-LD. Home reuses the equipment and programme photos |
 | `scripts/build-reel.py` | Cuts the hero film from its source clips |
 | `scripts/optimise-media.sh` | Turns new photographs into WebP at the sizes the pages ask for, and encodes the film's AV1 versions |
 | `CREDITS.md` | The stock clips and the stock photographs, their authors, what was changed in each, and the licence |
@@ -75,29 +77,44 @@ The browser uses AV1 when supported and falls back to the original MP4. An AV1 f
 
 ## Photographs
 
-The pages load WebP. To replace a photograph, save the new one as a JPEG or PNG in `public/media/` under the same name (`hw-hero.jpg` replaces `hw-hero.webp`) and run `sh scripts/optimise-media.sh`. It writes the full-size WebP and the smaller copies the pages ask for, then deletes the JPEG or PNG, so keep the original somewhere else. A new photograph also needs its widths in `sizes()` in the script and a `srcSet` in its component. Article covers are the exception: their JPEG stays as the share image (`content/articles/README.md`).
+The pages load WebP. To replace a photograph, save the new one as a JPEG or PNG in `public/media/` under the same name (`hw-hero.jpg` replaces `hw-hero.webp`) and run `sh scripts/optimise-media.sh`. It writes the full-size WebP and the smaller copies the pages ask for, then deletes the JPEG or PNG, so keep the original somewhere else. A new photograph also needs its widths in `sizes()` in the script and a `srcSet` in its component. Article covers are the exception: their JPEG stays, because the article names it (`content/articles/README.md`).
+
+## Share images
+
+Each page has its own share image, the picture a chat app or social network shows beside a link to it. The build draws them as 1200 by 630 JPEGs with Takumi, which needs no browser. The path follows the page's: `/shop/so101/` has `/share/shop/so101.jpg`, and Home has `/share/home.jpg`. `scripts/prerender.mjs` writes the tags that name the image, so the HTML heads must not have an `og:image` of their own.
+
+- **See them:** run `pnpm dev` and open [localhost:5173/share/](http://localhost:5173/share/). It shows every card with its alt text. After an edit, refresh the page.
+- **Change what a card says or shows:** `src/share/cards.ts`. Each page has a headline and, if it needs them, a second line and a picture. Kits take their names, prices and pictures from `src/shop/products.ts`, the legal pages their titles from `src/legal/`, and articles everything from their front matter.
+- **Move or replace a picture:** `x`, `y` and `width` in `cards.ts` place it on the card, in pixels, and it may run past the edges. Keep its subject on the right, since the logo and the headline are on the left. If the headline is hard to read over a bright photograph, lower its `brightness`.
+- **Change how they all look:** `src/share/ShareCard.tsx`: the red lamp from the left, the white one from the right, the studio wall, the logo and the type. It is drawn by Takumi, not a browser, so it uses inline styles only.
+- **Update the Platform's picture:** `public/media/share/platform-window.webp` is a screenshot, so it doesn't follow the software. When the session window at the top of `/platform/` changes, take it again at twice the size, crop it to the window (2560 by 1020) and save it as WebP under the same name.
+- **Add one for a new page:** add the page's address to `StaticRoute` in `src/site.ts`. `pnpm build` then stops until `cards.ts` has a card for it. A new article needs nothing, but look at its card once.
+
+The build also stops if a picture is missing, or if a headline has a character the fonts don't have.
+
+Apps keep the preview of an address they have seen. The image's address ends in a code made from the file (`?v=5f5ca2ce`), so a changed card gets a new address. A link that was already shared can still show the old card until the app reads the page again.
 
 ## The shop
 
 `/shop/` lists two products, the SO101 Arm Kit and the OMX Arm Kit (what ROBOTIS sells as the OMX-AI), one card each, with the lowest price ("From ₹48,000"). A card opens the kit's own page, `/shop/so101/` or `/shop/omx/`, the only place that offers the two variants, Assembled and Unassembled. That page also has the specifications and what is in the box. There is no cart, checkout or stock count: "Enquire" opens the demo form on Home with the chosen variant written into the message (`?item=<id>`, read by `src/sections/Demo.tsx`).
 
-- **Change a price, a name or a line:** `src/shop/products.ts`. Prices are in rupees, GST included. A variant with no `price` says "Ask for Price", and its enquiry asks for one. The SO101's prices are also in the descriptions in `shop/index.html` and `shop/so101/index.html`, so change them there too.
+- **Change a price, a name or a line:** `src/shop/products.ts`. Prices are in rupees, GST included. A variant with no `price` says "Ask for Price", and its enquiry asks for one. The SO101's prices are also in the descriptions in `shop/index.html` and `shop/so101/index.html`, so change them there too. The share images follow by themselves, but the shop's shows part of each picture (`clip` in `src/share/cards.ts`), so check it at `/share/` when an Assembled picture changes.
 - **Change the specifications or the box contents:** `src/shop/so101.ts` and `src/shop/omx.ts`, which also say where each figure came from.
 - **Pictures:** 4:3, cut out on a transparent ground with their own margin (1200 x 900 PNG). Save one as `public/media/shop/<variant id>.png` and run `sh scripts/optimise-media.sh`. A photograph with its own background also works if it fills the 4:3 frame. Update the variant's `alt` to match.
-- **Add a kit:** add a product to `src/shop/products.ts`, a facts file beside `omx.ts` and its pictures. Then give it a page as `/shop/omx/` has one: `shop/omx/index.html`, `src/entries/shop-omx.tsx`, and a line each in `vite.config.ts`, `src/entry-server.tsx`, `scripts/prerender.mjs` and the `Route` type in `src/site.ts`. A variant's `id` must not end in a hyphen and a number: the image script reads that as a smaller copy.
+- **Add a kit:** add a product to `src/shop/products.ts`, a facts file beside `omx.ts` and its pictures. Then give it a page as `/shop/omx/` has one: `shop/omx/index.html`, `src/entries/shop-omx.tsx`, and a line each in `vite.config.ts`, `src/entry-server.tsx`, `scripts/prerender.mjs`, `src/share/cards.ts` and the `StaticRoute` type in `src/site.ts`. A variant's `id` must not end in a hyphen and a number: the image script reads that as a smaller copy.
 
 **Before launch, replace the pictures** with photographs of the kits Prokits ships. The SO101's present Unassembled one is under CC BY 4.0, which requires a visible credit wherever it is published, and the site prints none. When a product's pictures are Prokits' own, delete its `standIn` in `src/shop/products.ts`: that removes the note under them, and the reminder the build prints.
 
 ## The presentation
 
-`/presentation/1` is a slide deck for demo calls: 21 slides (19, then two appendix slides), rendered in the browser only (it is not prerendered). Its head is `presentation/1/index.html` and its entry is `src/entries/presentation-1.tsx`.
+`/presentation/1` is a slide deck for demo calls: 21 slides (19, then two appendix slides), rendered in the browser only (it is not prerendered; the prerender only adds its share image's tags). Its head is `presentation/1/index.html` and its entry is `src/entries/presentation-1.tsx`.
 
 - **The slides** are in `src/presentation/decks/one/slides.tsx`, one object a slide, in order. To change a word, change it there. Each slide has a title (used in its screen-reader label and the overview), a ground (`paper`, `surface` or `dark`), the mono label at its top left, the source line for any figure it cites, and its copy set in a template. A long source line wraps to two lines and the slide's body gives up the room.
 - **The sources** on slide 20 come from `SOURCES` at the top of `slides.tsx`, one row a figure. The slide splits them into two columns of six and holds fourteen rows at most.
 - **The photo credits** on slide 21 come from `PHOTOS`, just below, one row a photograph, each linked to its page on Wikimedia Commons. The licences ask for this credit wherever the deck is shown, so the slide stays in every copy and PDF. A new photograph needs a row there and in `CREDITS.md`.
 - **The speaker notes** are each slide's `notes`, one paragraph an entry. They only appear in the presenter view.
 - **The photographs** are listed in `src/presentation/decks/one/images.ts`. Change a `src` there and every slide, thumbnail and presenter view follows. The photographs of people are open-licence stand-ins from Wikimedia Commons, in `public/media/deck/`, cropped so that no face can be recognised; the hardware ones are the site's own. Replace them with photographs of real sessions when there are some.
-- **The engine** is in `src/presentation/`: the stage, keys, overview, presenter view, templates, charts and `deck.css`. A second deck is a new folder under `decks/`, a new entry and HTML file like deck 1's, and one more `input` in `vite.config.ts`.
+- **The engine** is in `src/presentation/`: the stage, keys, overview, presenter view, templates, charts and `deck.css`. A second deck is a new folder under `decks/`, a new entry and HTML file like deck 1's, one more `input` in `vite.config.ts`, a card in `src/share/cards.ts` and its address in the presentations' list in `scripts/prerender.mjs`.
 
 **Keys.** Next is → ↓ Space Page Down or Enter. Previous is ← ↑ Page Up or Shift Space. Home and End go to the first and last slides. Type a number and press Enter to jump to that slide. G or Esc opens the overview. P opens the presenter view in a new window: the current slide with the next one under it on the left, the notes down the right (they scroll if they run long), and a clock and a timer in the bar at the bottom. The two windows stay on the same slide, and either can drive. F is fullscreen and ? lists the keys. Clickers send Page Up and Page Down. On a touch screen, swipe left or right. On a phone held upright the deck becomes a page that scrolls.
 
@@ -109,7 +126,7 @@ The pages load WebP. To replace a photograph, save the new one as a JPEG or PNG 
 
 Set these **public** values in the host's build environment or `.env.local`, then run `pnpm build` again. Do not put secrets in `VITE_` variables.
 
-- `VITE_SITE_URL`: the production origin, including HTTPS, without a path. The build adds canonical links, `og:url` and absolute image URLs for all pages. Articles use their covers; other pages share `public/share.jpg` (1200 by 630).
+- `VITE_SITE_URL`: only if the site moves. Canonical links, `og:url` and the share images' addresses use `https://www.prokits.in` (`SITE_ORIGIN` in `src/site.ts`) unless this names another origin, including HTTPS, without a path. Set it to a test deployment's own origin to try that deployment's share images.
 - `VITE_DEMO_ENDPOINT`: a root-relative path or HTTPS URL accepting a multipart POST. Takes precedence over email. Fields: `name`, `email`, `institution`, `role`, `interest`, `message`. Return a 2xx response only after accepting the request. A cross-origin endpoint must allow the site's origin. The static site does not provide a booking service.
 - `VITE_CONTACT_GENERAL`, `VITE_CONTACT_PRIVACY`, `VITE_CONTACT_CAREERS`: the addresses Careers and the legal pages print. Without them they show `prokits.example` addresses, which cannot receive mail.
 - `VITE_DEMO_EMAIL`: alternative to an endpoint. The visitor must send the draft in their own mail app. Without either setting the form uses `hello@prokits.example`, which cannot receive mail.
@@ -120,4 +137,4 @@ Check delivery with the chosen provider before promotion. The calculator passes 
 
 The OMX kit has no prices yet. The shop's pictures are stand-ins, and one can't be published without a credit: see [The shop](#the-shop).
 
-The footage, photos and article covers are stock stand-ins. Replace them with the company's own material, including the share image, and refresh the smaller sizes and alt text. [Media credits](../CREDITS.md) lists the source of each image. Confirm the illustrated exercises, hardware capabilities, lab statuses and assessment workflow with the product team. The interface and coursework use sample data, not a live integration.
+The footage, photos and article covers are stock stand-ins. Replace them with the company's own material, and refresh the smaller sizes and alt text. The share images use the same files: check them at `/share/` afterwards, and update their alt text in `src/share/cards.ts`. [Media credits](../CREDITS.md) lists the source of each image. Confirm the illustrated exercises, hardware capabilities, lab statuses and assessment workflow with the product team. The interface and coursework use sample data, not a live integration.

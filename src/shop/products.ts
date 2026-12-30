@@ -89,8 +89,8 @@ export function enquiryFor(id: string | null): string | undefined {
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 export const priceLabel = (price?: number) => (price === undefined ? 'Ask for Price' : rupees.format(price))
 
-/** the shop's card: "From ₹48,000", the lowest of the variants' prices */
-export function fromPrice({ variants }: Product): string {
+/** "From ₹48,000", the lowest of the variants' prices: the shop's cards and the share images */
+export function fromPrice({ variants }: Pick<Product, 'variants'>): string {
   const prices = variants.flatMap((v) => v.price ?? [])
   return prices.length ? `From ${priceLabel(Math.min(...prices))}` : priceLabel()
 }

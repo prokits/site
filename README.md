@@ -13,7 +13,7 @@ pnpm dev
 
 Open [localhost:5173](http://localhost:5173). Run `pnpm build` to generate the static site in `dist/` and `pnpm preview` to serve it locally.
 
-Before deploying, set `VITE_SITE_URL` and either `VITE_DEMO_ENDPOINT` or `VITE_DEMO_EMAIL` in the build environment. The default demo address is a placeholder and cannot receive requests. See the [launch checklist](docs/maintenance.md#before-it-goes-live).
+Before deploying, set either `VITE_DEMO_ENDPOINT` or `VITE_DEMO_EMAIL` in the build environment. The default demo address is a placeholder and cannot receive requests. See the [launch checklist](docs/maintenance.md#before-it-goes-live).
 
 ## Writing an article
 

@@ -30,11 +30,13 @@ draft: false
 
 - `title`: sentence case, 60 characters at most. It is the page's only h1, so the body has none.
 - `tag`: exactly one, and one of the site's seven subject areas: Robotics and automation, Artificial intelligence and machine learning, Computer vision, Embedded systems and IoT, Autonomous systems, Industrial automation, Physical AI.
-- `cover`: a 1920 by 960 JPEG in `public/media/articles/`, named `<slug>-cover.jpg`. Run `sh scripts/optimise-media.sh` after adding it: the pages load the WebP copies it writes beside the JPEG (full size, `-960` and `-640`), and link previews get the JPEG. List the photograph in `CREDITS.md`.
+- `cover`: a 1920 by 960 JPEG in `public/media/articles/`, named `<slug>-cover.jpg`. Run `sh scripts/optimise-media.sh` after adding it: the pages load the WebP copies it writes beside the JPEG (full size, `-960` and `-640`), and the JPEG goes into the article's share image. List the photograph in `CREDITS.md`.
 - `featured`: optional. The featured article leads the index; with none, the newest does.
 - `draft`: optional. A draft shows in `pnpm dev` and is left out of `pnpm build`.
 
 Reading time and the "On this page" list are worked out from the body.
+
+The share image, the picture an app shows beside a link to the article, is drawn from the title, the author, the reading time and the cover. See it at `/share/articles/<slug>.jpg` in `pnpm dev`. If the title covers the cover's subject, or is hard to read over it, give the article a place or a brightness of its own in `COVER_PLACES` in `src/share/cards.ts`.
 
 ## The body
 
