@@ -8,9 +8,9 @@
 # original somewhere else. With no JPEG or PNG beside it, a missing or out-of-date smaller copy is
 # remade from <name>.webp.
 #
-# Article covers are the exception: articles/<slug>-cover.jpg stays, because it is the share image
-# link previews read, and not every site that makes a preview reads WebP. The pages load the WebP
-# copies written beside it.
+# Article covers are the exception: articles/<slug>-cover.jpg stays, because the article's front matter
+# names it: its share image is drawn from it and search engines read it, and not all of them take
+# WebP. The pages load the WebP copies written beside it.
 #
 # The film: an -av1.mp4 is encoded when it is missing or older than its MP4. To force a new one,
 # delete it.

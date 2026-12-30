@@ -4,7 +4,7 @@ import { articles } from 'virtual:articles'
 import { loaders } from 'virtual:article-loaders'
 import { articleHead } from './articles/head.ts'
 import { articleHref } from './articles/meta.ts'
-import type { Route } from './site.ts'
+import { SITE_ORIGIN, type Route } from './site.ts'
 import Page from './Page.tsx'
 import HardwarePage from './pages/HardwarePage.tsx'
 import AcademyPage from './pages/AcademyPage.tsx'
@@ -22,9 +22,13 @@ import LegalPage from './pages/LegalPage.tsx'
 import { privacy } from './legal/privacy.tsx'
 import { terms } from './legal/terms.tsx'
 
-const siteUrl = import.meta.env.VITE_SITE_URL?.trim()
-export const siteOrigin = siteUrl ? new URL(siteUrl).origin : ''
-if (siteUrl && (!/^https?:\/\//.test(siteOrigin) || new URL(siteUrl).href !== `${siteOrigin}/`)) {
+// every page's share image, drawn and tagged by the prerender too
+export { SHARE_SIZE as shareSize, shareCards } from './share/cards.ts'
+export { renderShareImage } from './share/render.tsx'
+
+const siteUrl = new URL(import.meta.env.VITE_SITE_URL?.trim() || SITE_ORIGIN)
+export const siteOrigin = siteUrl.origin
+if (!/^https?:$/.test(siteUrl.protocol) || siteUrl.href !== `${siteOrigin}/`) {
   throw new Error('VITE_SITE_URL must be an HTTP or HTTPS origin without a path, query or fragment.')
 }
 

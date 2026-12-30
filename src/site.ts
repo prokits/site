@@ -9,9 +9,14 @@
 // The company pages, /about/ and /careers/, and the two legal documents, /privacy/ and /terms/, are
 // linked from the footer, not the main nav.
 export type PageId = 'home' | 'hardware' | 'academy' | 'platform' | 'shop' | 'articles' | 'about' | 'careers' | 'privacy' | 'terms'
-export type Route =
-  | '/' | '/hardware/' | '/academy/' | '/platform/' | '/shop/' | '/shop/so101/' | '/shop/omx/' | '/articles/' | `/articles/${string}/`
+export type StaticRoute =
+  | '/' | '/hardware/' | '/academy/' | '/platform/' | '/shop/' | '/shop/so101/' | '/shop/omx/' | '/articles/'
   | '/about/' | '/careers/' | '/privacy/' | '/terms/'
+export type Route = StaticRoute | `/articles/${string}/`
+
+// Where the site lives, for the addresses that must be absolute (canonical links, share tags, JSON-LD).
+// VITE_SITE_URL overrides it for a build (src/entry-server.tsx).
+export const SITE_ORIGIN = 'https://www.prokits.in'
 
 // A section of the home page: a plain #id on the home page itself, the root-absolute address elsewhere,
 // so the home page's own links stay as they were.

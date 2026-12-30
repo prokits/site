@@ -11,6 +11,10 @@
 // articles/_article.html, with that article's own head tags at its <!--article-head--> mark and a
 // modulepreload of its body's chunk (found in Vite's manifest). The template itself and the manifest
 // are removed from dist/ at the end.
+//
+// The share images: every page's card (src/share/) is drawn into dist/share/, and its tags are written
+// into the page's head here, in one place. The presentations are not prerendered, but they get theirs too.
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import path from 'node:path'
@@ -18,7 +22,7 @@ import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
 const dist = path.join(root, 'dist')
 const ssrDir = path.join(root, 'dist-ssr')
-const { render, articlePages, siteOrigin } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
+const { render, articlePages, shareCards, renderShareImage, shareSize, siteOrigin } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
 const manifestPath = path.join(dist, '.vite', 'manifest.json')
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
 
@@ -37,6 +41,30 @@ function preloadsFor(source) {
   walk(source)
   if (!seen.size) throw new Error(`prerender: no chunk for ${source} in Vite's manifest`)
   return [...seen].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`)
+}
+
+const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const cards = new Map(shareCards().map((c) => [c.route, c]))
+
+// Draws a page's share image into dist/share/ and returns the tags for its head. Apps keep a preview by
+// the image's address, so the address carries a hash of the file: a changed card gets a new one.
+async function shareTags(route) {
+  const card = cards.get(route)
+  if (!card) throw new Error(`prerender ${route}: no share card in src/share/cards.ts`)
+  const jpeg = await renderShareImage(card, (file) => readFileSync(path.join(root, file)))
+  const file = path.join(dist, card.src)
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, jpeg)
+  const version = createHash('sha256').update(jpeg).digest('hex').slice(0, 8)
+  return [
+    ['og:site_name', 'Prokits'],
+    ['og:url', siteOrigin + route],
+    ['og:image', `${siteOrigin}${card.src}?v=${version}`],
+    ['og:image:type', 'image/jpeg'],
+    ['og:image:width', shareSize.width],
+    ['og:image:height', shareSize.height],
+    ['og:image:alt', card.alt],
+  ].map(([property, content]) => `<meta property="${property}" content="${attr(String(content))}">`).join('\n')
 }
 
 // The pages: the route render() takes, the source HTML (relative to the project, and to dist/ for the
@@ -92,12 +120,8 @@ for (const { route, html, out = html, entry, head: ownHead, preloads = [] } of P
 
   let head = srcHead.replace(tag, [...appTags, ...ownPreloads, ...hoisted].join('\n'))
   if (ownHead !== undefined) head = head.replace(HEAD_MARK, ownHead)
-  if (siteOrigin) {
-    const url = siteOrigin + route
-    head = head
-      .replace('<meta property="og:image" content="/', `<meta property="og:image" content="${siteOrigin}/`)
-      .replace('</head>', `<link rel="canonical" href="${url}">\n<meta property="og:url" content="${url}">\n</head>`)
-  }
+  const share = await shareTags(route)
+  head = head.replace('</head>', () => `<link rel="canonical" href="${siteOrigin}${route}">\n${share}\n</head>`)
   if (route === '/' && app.includes('mailto:hello@prokits.example')) {
     console.warn('Demo requests still use a placeholder. Set VITE_DEMO_ENDPOINT or VITE_DEMO_EMAIL before launch.')
   }
@@ -116,6 +140,14 @@ for (const { route, html, out = html, entry, head: ownHead, preloads = [] } of P
   writeFileSync(path.join(dist, out), `${head}<body${bodyAttrs}>${comments}${app}</body></html>`)
   console.log(`prerender: dist/${out}, ${app.length} characters of markup in <body>, ${hoisted.length + ownPreloads.length} preloads to the head`)
 }
+
+// the presentations: only the share image's tags are added to the page Vite built
+for (const route of ['/presentation/1/']) {
+  const file = path.join(dist, route, 'index.html')
+  const share = await shareTags(route)
+  writeFileSync(file, readFileSync(file, 'utf8').replace('</head>', () => `${share}\n</head>`))
+}
+console.log(`prerender: ${cards.size} share images in dist/share`)
 
 rmSync(path.join(dist, ARTICLE_TEMPLATE), { force: true })
 rmSync(path.join(dist, '.vite'), { recursive: true, force: true })

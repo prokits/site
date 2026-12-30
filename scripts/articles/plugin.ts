@@ -19,6 +19,7 @@ import { createProcessor } from '@mdx-js/mdx'
 import rehypeKatex from 'rehype-katex'
 import type { Plugin, ViteDevServer } from 'vite'
 import { articleHead } from '../../src/articles/head.ts'
+import { SITE_ORIGIN } from '../../src/site.ts'
 import { remarkHeadingIds, syntaxPlugins } from './markdown.ts'
 import { rehypeCode, rehypeGuardSafe, rehypeHeadingLinks, rehypeMathTidy } from './rehype.ts'
 import { CONTENT_DIR, scanArticles, type Problem, type Scan } from './scan.ts'
@@ -134,7 +135,7 @@ export function articles(): Plugin[] {
         }
         try {
           const template = fs.readFileSync(path.join(root, ARTICLE_TEMPLATE), 'utf8')
-          const html = await server.transformIndexHtml(url, template.replace(HEAD_MARK, articleHead(meta)), req.originalUrl)
+          const html = await server.transformIndexHtml(url, template.replace(HEAD_MARK, articleHead(meta, SITE_ORIGIN)), req.originalUrl)
           res.setHeader('Content-Type', 'text/html')
           res.end(html)
         } catch (e) {

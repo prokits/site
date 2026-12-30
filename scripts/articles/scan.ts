@@ -105,8 +105,8 @@ export function readArticle(
   if (title.length > 60) warn(`the title is ${title.length} characters; the guide asks for 60 at most`)
   if (description.length > 160) warn(`the description is ${description.length} characters; the guide asks for 160 at most`)
 
-  // the pages show the WebP copies scripts/optimise-media.sh writes beside the cover; link previews
-  // get the cover as written
+  // the pages show the WebP copies scripts/optimise-media.sh writes beside the cover; the share image
+  // and the JSON-LD get the cover as written
   let shown = cover
   let cover640: string | undefined
   let cover960 = cover

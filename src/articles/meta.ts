@@ -36,7 +36,8 @@ export type ArticleMeta = {
   cover: string
   cover640?: string
   cover960: string
-  // the front matter's cover as written, a JPEG: the share image, since not every link preview reads WebP
+  // the front matter's cover as written, a JPEG: the picture on the article's share image
+  // (src/share/cards.ts) and the image in its JSON-LD, since not every reader of that takes WebP
   share: string
   coverAlt: string
   featured: boolean

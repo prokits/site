@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 import { articles } from './scripts/articles/plugin.ts'
+import { shareImages } from './scripts/share.ts'
 
 const page = (file: string) => path.resolve(import.meta.dirname, file)
 
@@ -40,8 +41,10 @@ function presentationSlash(): Plugin {
 // (articles/_article.html, src/entries/article.tsx) that the prerender writes out once a slug. Each
 // article's body is its own chunk (the manifest tells the prerender which, to preload it). The react
 // plugin takes .mdx too, so an edit to an article's body updates the page in place in dev.
+//
+// The share images (src/share/) are drawn by the prerender; scripts/share.ts shows them at /share/ in dev.
 export default defineConfig({
-  plugins: [presentationSlash(), articles(), react({ include: /\.(mdx|[jt]sx?)$/ }), tailwindcss()],
+  plugins: [presentationSlash(), articles(), shareImages(), react({ include: /\.(mdx|[jt]sx?)$/ }), tailwindcss()],
   appType: 'mpa',
   resolve: {
     alias: {

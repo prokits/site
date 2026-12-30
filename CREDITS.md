@@ -20,7 +20,7 @@ The `-av1.mp4` versions use the same footage. The posters are the first frame of
 
 ## The photographs on Home, Hardware, Academy, Platform, About and Careers
 
-All are stock photographs from Pexels, given the film's grade (saturation 0.6, contrast 1.05) and saved in `public/media/` as WebP, with smaller copies named by width (`scripts/optimise-media.sh` writes them). The number at the end of each link is the photograph's Pexels id. Home reuses the four hardware photos, `ac-projects` and `ac-bootcamps`. The hardware menu uses the same four equipment shots. The share card (`public/share.jpg`) uses the `hw-hero` photograph with the Prokits wordmark and headline.
+All are stock photographs from Pexels, given the film's grade (saturation 0.6, contrast 1.05) and saved in `public/media/` as WebP, with smaller copies named by width (`scripts/optimise-media.sh` writes them). The number at the end of each link is the photograph's Pexels id. Home reuses the four hardware photos, `ac-projects` and `ac-bootcamps`. The hardware menu uses the same four equipment shots. The pages' share images are drawn from these photographs, the article covers and the shop's pictures, relit in red and white, and some of them mirrored (`src/share/cards.ts` says which). Two more pictures are only on share images. `share/arm.webp`, on Home's, is the arm of `tile-hardware.webp` cut out by hand and brightened by a quarter. `share/platform-window.webp`, on the Platform's, is a screenshot of the session window on the site's own Platform page.
 
 | File | Where | Photograph | Author | Changes |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ All are stock photographs from Pexels, given the film's grade (saturation 0.6, c
 | `hw-edge.webp` | Hardware, product lines | [Microcontroller and tools on dark surface](https://www.pexels.com/photo/microcontroller-and-tools-on-dark-surface-35652456/) | [tanhatamannasyed](https://www.pexels.com/@tanhatamannasyed) | cropped to 4:3 |
 | `hw-lab.webp` | Hardware, product lines; Careers, first screen | [Electronics lab with oscilloscopes on desks](https://www.pexels.com/photo/electronics-lab-with-oscilloscopes-on-desks-34007243/) | [khezez](https://www.pexels.com/@khezez) | whole frame |
 | `hw-band.webp` | Hardware, the lab band; About, first screen | [Mechanical engineer soldering in workshop](https://www.pexels.com/photo/mechanical-engineer-soldering-in-workshop-3912983/) | [ThisIsEngineering](https://www.pexels.com/@thisisengineering) | whole frame |
-| `ac-hero.webp` | Not on a page at present (the Academy's first screen until the redesign) | [A group of people assembling a robot](https://www.pexels.com/photo/a-group-of-people-assembling-a-robot-9242833/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
+| `ac-hero.webp` | The presentation's share image; not on a page at present (the Academy's first screen until the redesign) | [A group of people assembling a robot](https://www.pexels.com/photo/a-group-of-people-assembling-a-robot-9242833/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
 | `ac-workshops.webp` | Academy, programmes; Home, the Academy section | [Man and woman testing a motherboard](https://www.pexels.com/photo/man-and-woman-testing-a-motherboard-9242807/) | [Mikhail Nilov](https://www.pexels.com/@mikhail-nilov) | whole frame |
 | `ac-faculty.webp` | Academy, programmes; Home, the Academy section | [Business meeting presentation in modern office](https://www.pexels.com/photo/business-meeting-presentation-in-modern-office-34221175/) | [Luis Sevilla](https://www.pexels.com/@luis-sevilla-252657) | the website on the wall screen and the screen maker's name blurred, the laptop makers' marks retouched out |
 | `ac-bootcamps.webp` | Academy, programmes; Home, the Academy section | [Engineers in workshop](https://www.pexels.com/photo/engineers-in-workshop-3862627/) | [ThisIsEngineering](https://www.pexels.com/@thisisengineering) | the words and the two logos on one shirt and lanyard blurred |
@@ -47,7 +47,7 @@ Authors are named as their Pexels profile address gives them. Check each name on
 
 ## The article covers
 
-All three are stock photographs from Pexels, each saved in `public/media/articles/` as a 1920 by 960 JPEG. The JPEG is the share image link previews read; the pages load the WebP copies beside it, at 1920, 960 and 640 wide, which `scripts/optimise-media.sh` writes. Each is cropped to 2:1 with its subject near the centre, since the index cuts its 3:2 and 16:10 frames from the centre of these files, and given the film's grade (saturation 0.6, contrast 1.05):
+All three are stock photographs from Pexels, each saved in `public/media/articles/` as a 1920 by 960 JPEG. The JPEG goes into the article's share image and its JSON-LD; the pages load the WebP copies beside it, at 1920, 960 and 640 wide, which `scripts/optimise-media.sh` writes. Each is cropped to 2:1 with its subject near the centre, since the index cuts its 3:2 and 16:10 frames from the centre of these files, and given the film's grade (saturation 0.6, contrast 1.05):
 
 ```sh
 ffmpeg -i <source> -vf "crop=<w>:<h>:<x>:<y>,scale=1920:960:flags=lanczos,eq=saturation=0.6:contrast=1.05" -frames:v 1 -q:v 3 <slug>-cover.jpg
@@ -117,3 +117,5 @@ Check the licence page again before launch. Pexels can change its terms, and an 
 ## Typefaces
 
 The site serves the Latin variable fonts locally. [Mona Sans](https://www.npmjs.com/package/@fontsource-variable/mona-sans) and [Geist Mono](https://www.npmjs.com/package/@fontsource-variable/geist-mono) come from Fontsource 5.3.1. The SIL Open Font License files are in `public/fonts/`.
+
+`src/share/mona-sans-latin-ext.woff2` is the Latin Extended file of the same Mona Sans package (`mona-sans-latin-ext-standard-normal.woff2`), under the same licence. The share images need it for the ₹. The site doesn't serve it.
